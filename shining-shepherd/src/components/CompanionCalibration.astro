@@ -1,0 +1,18 @@
+---
+const samples = [{cutoff:"0.55",hits:5},{cutoff:"0.50",hits:6}];
+---
+<figure class="pip-calibration">
+  <figcaption>Which paraphrases cleared the cutoff?</figcaption>
+  {samples.map(({cutoff,hits})=><div class="pip-sample"><span>{cutoff}</span><div aria-hidden="true">{Array.from({length:8},(_,i)=><i class:list={{hit:i<hits}}></i>)}</div><strong>{hits} of 8</strong></div>)}
+  <p>Each mark represents one paraphrase pair. At the lower cutoff, zero of 64 unrelated pairs qualified.</p>
+</figure>
+<style is:inline>
+.pip-calibration {margin:1.5rem 0;padding:1.25rem;background:#193f33;color:#f4f5eb;border-radius:12px}
+.pip-calibration figcaption {color:#f4f5eb;font:500 1.35rem/1.3 Georgia,serif;margin:0 0 1rem}
+.pip-sample {display:flex;align-items:center;gap:1rem;margin:.55rem 0;font:500 .88rem/1.4 ui-monospace,monospace}
+.pip-sample>div {display:flex;flex:1;gap:4px}
+.pip-sample i {flex:1;height:13px;border:1px solid #8fa599;border-radius:2px}
+.pip-sample .hit {background:#c2deaa}
+.pip-sample strong {color:#f4f5eb;white-space:nowrap}
+.pip-calibration p {color:#d5e2d8;margin:1rem 0 0;font-size:.86rem;line-height:1.5}
+</style>
