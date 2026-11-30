@@ -1,0 +1,119 @@
+---
+import NoteFigure from './agentic/NoteFigure.astro';
+
+const stages = [
+  ['Embed the question', 'Brain caches query embeddings in the running process. It uses OpenAI’s text-embedding-3-small with 1,536 dimensions, the same model used for the stored memories.'],
+  ['Search both indexes', 'FTS5 ranks literal matches with BM25. The sqlite-vec extension finds the nearest vectors using exact Euclidean distance (L2). Each path returns up to 30 active candidates and can filter by memory tier.'],
+  ['Combine the lists', 'Reciprocal rank fusion uses each candidate’s position in both lists with a denominator constant of 60. Brain normalizes the fused scores.'],
+  ['Recognize task language', 'Words such as “reminder,” “deadline,” and “next” give tasks and to-dos a small relevance boost.'],
+  ['Make room for variety', 'Maximal marginal relevance selects up to ten candidates. It balances relevance (0.65) against similarity to results already selected (0.35).'],
+  ['Score the shortlist', 'The default score combines fused relevance (75%), stored importance (10%), and freshness (15%).'],
+  ['Optionally rerank', 'The optional Voyage cross-encoder is dormant on this workstation. When configured, its 800 ms timeout, three-failure circuit breaker, five-minute backoff, and daily call cap bound the remote dependency. On failure, Brain keeps its local ordering.'],
+  ['Return the memories', 'The default result contains five memories with type, project, date, importance, and score. Source metadata lets the agent inspect a record or look up the original wording in Echo.']
+];
+---
+<div class="memory-guide">
+  <section aria-labelledby="age-heading">
+    <h2 id="age-heading">Different memories age at different speeds</h2>
+    <p class="intro">A reminder to ship today loses urgency quickly. The decision that explains how shipping works can matter years later. Change the age below to see how much weight each memory keeps.</p>
+    <NoteFigure slug="memory-retrieval" fullDecay />
+    <details>
+      <summary>How the decay is calculated</summary>
+      <p>The freshness multiplier is <code>exp(−age / τ)</code>, with age and the type’s time constant (τ) in days. After one time constant, roughly 37% of the original freshness remains. Relevance and importance keep their weights. Retirement is a separate maintenance step.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="two-stores-in-one-sqlite-file">
+    <h2 id="two-stores-in-one-sqlite-file">Two stores in one SQLite file</h2>
+    <p class="intro">“What did we decide?” and “What exactly did we say?” lead to different places.</p>
+    <div class="stores">
+      <div><h3>Brain</h3><p>Returns the decision an agent can act on. Each concise record carries its type, project, tags, importance, creation time, and consolidation state.</p></div>
+      <div><h3>Echo</h3><p>Recovers the original exchange. An explicit transcript search can surface the wording, alternatives, and reasoning behind a stored decision.</p></div>
+    </div>
+    <details id="four-layers-loaded-at-different-times">
+      <summary>When each layer enters a session</summary>
+      <dl>
+        <dt>Session start</dt><dd>A small set of shared operating and communication rules loads every time.</dd>
+        <dt>Task routing</dt><dd>The subject selects the relevant project guidance, procedures, and skills.</dd>
+        <dt>Memory lookup</dt><dd>At task start or on request, Brain returns a focused set of records.</dd>
+        <dt>Source lookup</dt><dd>Echo loads original transcript excerpts when the agent asks for them.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section aria-labelledby="the-retrieval-pipeline">
+    <h2 id="the-retrieval-pipeline">How a query becomes five memories</h2>
+    <p class="intro">A filename needs an exact match. A decision phrased in new words needs a meaning match. Brain combines both searches, then discounts repeated answers so one decision can’t fill all five slots.</p>
+    <div class="funnel" aria-label="Default retrieval stages">
+      <div><strong>30 + 30</strong><span>candidates at most across the two searches</span></div>
+      <div><strong>10</strong><span>diverse candidates at most after selection</span></div>
+      <div><strong>5</strong><span>memories returned by default</span></div>
+    </div>
+    <details>
+      <summary>Inspect all eight retrieval stages</summary>
+      <ol class="stages">{stages.map(([name, body]) => <li><strong>{name}</strong><p>{body}</p></li>)}</ol>
+    </details>
+    <a class="read" href="/projects/agentic-system/memory-retrieval/">Explore the indexes and scoring model <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section aria-labelledby="how-memory-enters-the-system">
+    <h2 id="how-memory-enters-the-system">How memory stays current</h2>
+    <p class="intro">One session can produce a fact, a record of an event, and a procedure worth repeating. Each follows its own path through the store.</p>
+    <NoteFigure slug="memory-lifecycle" />
+    <details id="memory-types-and-authorship">
+      <summary>Memory types and authorship</summary>
+      <p>Semantic memory stores facts. Episodic memory stores events such as completed tasks. Procedural memory stores instructions, including procedures inferred from repeated work. Human-curated rules and decisions are protected from automated merging.</p>
+    </details>
+    <details id="consolidation-retirement-and-self-maintenance">
+      <summary>Watermarks, consolidation, and retirement</summary>
+      <p>Each session has a watermark that records the last processed position. The watcher resumes there. SQLite’s write-ahead log allows concurrent readers while new records are written. Echo independently chunks and embeds meaningful messages, including exchanges that yield no curated memory.</p>
+      <p>Nightly consolidation can merge eligible records within an L2 distance of 0.07. The higher-importance record keeps the merged statement and embedding. Repeated procedures can gain confidence. The retired row leaves vector search, and FTS5 is rebuilt as a consistency check.</p>
+      <p>Curated rules, architecture, and decisions stay protected. Old tasks and to-dos can retire unless pinned or marked canonical.</p>
+    </details>
+    <a class="read" href="/projects/agentic-system/memory-lifecycle/">Follow a record through daily maintenance <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section aria-labelledby="failure-behavior-and-honest-limits">
+    <h2 id="failure-behavior-and-honest-limits">What happens when a lookup falls short?</h2>
+    <dl class="limits">
+      <dt>Keyword index offline</dt><dd>Vector search can still find related material. Exact identifiers become easier to miss.</dd>
+      <dt>Embedding service offline</dt><dd>A new semantic query requires an embedding. An uncached query stops here.</dd>
+      <dt>Reranker unavailable</dt><dd>Brain returns the locally ranked shortlist.</dd>
+      <dt>Answer looks stale</dt><dd>The agent can follow the source metadata and check the original conversation in Echo.</dd>
+    </dl>
+  </section>
+</div>
+<style>
+  .memory-guide{--line:#ced7e3;--muted:#4b5a70;--ink:#19263c;--panel:#f1f5fa;--accent:#4947a7;color:var(--ink)}
+  .memory-guide>section{margin:3.1rem 0;scroll-margin-top:5rem}
+  .memory-guide h2{font-size:clamp(1.55rem,3vw,2.05rem);line-height:1.14;letter-spacing:-.035em;margin:0 0 .65rem;color:var(--ink);text-wrap:balance}
+  .intro{max-width:68ch;color:var(--muted);margin:0 0 1.35rem;line-height:1.65}
+  .stores,.funnel{display:grid;gap:0;overflow:hidden}
+  .stores{grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+  .stores>div{padding:1.15rem 1.3rem;background:var(--panel);border-top:3px solid #6485bb}
+  .stores>div+div{border-color:#68ab9c;border-left:1px solid var(--line)}
+  .stores h3{font-size:1.22rem;letter-spacing:-.02em;line-height:1.2;margin:0 0 .45rem;color:var(--ink)}
+  .stores p,.limits dd,.memory-guide details p,.memory-guide details dd{font-size:.94rem;line-height:1.6;color:var(--muted)}
+  .funnel{grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:1.1rem 0}
+  .funnel div{padding:0 1rem;border-left:1px solid var(--line)}
+  .funnel div:first-child{padding-left:0;border-left:0}
+  .funnel strong,.funnel span{display:block}
+  .funnel strong{font-size:clamp(1.5rem,4vw,2.6rem);color:var(--accent);letter-spacing:-.055em;line-height:1.1}
+  .funnel span{font-size:.82rem;color:var(--muted);line-height:1.4;margin-top:.45rem;max-width:22ch}
+  .memory-guide details{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:.9rem 0}
+  .memory-guide summary{font-weight:620;color:var(--ink);cursor:pointer}
+  .memory-guide summary::marker{color:var(--accent)}
+  .memory-guide summary:focus-visible,.read:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .memory-guide details p{margin:.7rem 0 0}
+  .memory-guide dl{display:grid;grid-template-columns:minmax(9rem,1fr) 2.5fr;margin:.8rem 0 0}
+  dt,dd{padding:.65rem 0;border-bottom:1px solid var(--line);margin:0;line-height:1.55}
+  dt{font-size:.92rem;font-weight:650;padding-right:1.25rem}
+  .limits{border-top:1px solid var(--line)}
+  .stages{list-style:decimal;padding-left:1.7rem;margin-top:.9rem}
+  .stages li{padding:.35rem 0 .7rem .25rem}
+  .stages li::marker{color:var(--accent)}
+  .stages li p{margin:.1rem 0}
+  .read{display:inline-block;margin:.95rem 0 0;font-weight:600;font-size:.91rem;text-underline-offset:3px}
+  @media(max-width:570px){.memory-guide>section{margin:2.35rem 0}.stores{grid-template-columns:1fr}.stores>div+div{border-left:0}.funnel div{padding:0 .6rem}.memory-guide dl{grid-template-columns:1fr}.memory-guide dt{padding:.65rem 0 .1rem;border:0}.memory-guide dd{padding:.1rem 0 .65rem}}
+  @media(prefers-color-scheme:dark){.memory-guide{--line:#3c4b60;--muted:#c1ccdb;--ink:#edf3fa;--panel:#19263a;--accent:#b8b9ff}}
+</style>

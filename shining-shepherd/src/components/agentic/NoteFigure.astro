@@ -1,6 +1,6 @@
 ---
-interface Props { slug: string }
-const { slug } = Astro.props;
+interface Props { slug: string; fullDecay?: boolean }
+const { slug, fullDecay = false } = Astro.props;
 const views: Record<string, { heading: string; rows: string[][] }> = {
   'subject-rules': { heading: 'What the agent reads, and when', rows: [
     ['At startup', 'Shared rules', 'Safety and communication instructions enter the session.'],
@@ -19,19 +19,26 @@ const views: Record<string, { heading: string; rows: string[][] }> = {
   ] }
 };
 const view = views[slug];
-const types = [
+const types = fullDecay ? [
+  { label: 'Monitoring ping', days: 7 },
+  { label: 'Task result', days: 90 },
+  { label: 'Insight', days: 180 },
+  { label: 'Fact', days: 365 },
+  { label: 'Tool or person', days: 730 },
+  { label: 'Rule or decision', days: 3650 }
+] : [
   { label: 'Task result', days: 90 },
   { label: 'Fact', days: 365 },
   { label: 'Curated rule', days: 3650 }
 ];
 ---
 {slug === 'memory-retrieval' ? (
-  <figure class="exhibit decay">
+  <figure class:list={['exhibit decay', { expanded: fullDecay }]}>
     <figcaption>How fast does a memory lose freshness?</figcaption>
     <p class="guide">Share of its original recency contribution remaining after <strong data-days>90 days</strong>.</p>
     <div class="bars">{types.map(type => {
       const value = Math.round(100 * Math.exp(-90 / type.days));
-      return <div class="row" data-constant={type.days}><span>{type.label}</span><i class="track" aria-hidden="true"><i class="fill" style={`width:${value}%`}></i></i><b>{value}%</b></div>;
+      return <div class="row" data-constant={type.days}><span>{type.label}{fullDecay && <small>τ = {type.days.toLocaleString('en-US')} days</small>}</span><i class="track" aria-hidden="true"><i class="fill" style={`width:${value}%`}></i></i><b>{fullDecay && value === 0 ? '<1' : value}%</b></div>;
     })}</div>
     <fieldset hidden><legend>Age of memory</legend>{[7,30,90,365].map(age => <label><input name="memory-age" type="radio" value={age} checked={age === 90}/><span>{age} days</span></label>)}</fieldset>
     <span class="sr" role="status"></span>
@@ -56,10 +63,12 @@ const types = [
       figure.querySelector('[data-days]')!.textContent = days + ' days';
       const values: string[] = [];
       for (const row of figure.querySelectorAll<HTMLElement>('[data-constant]')) {
-        const percent = Math.round(100 * Math.exp(-days / Number(row.dataset.constant))) + '%';
+        const value = Math.round(100 * Math.exp(-days / Number(row.dataset.constant)));
+        const percent = value + '%';
         row.querySelector<HTMLElement>('.fill')!.style.width = percent;
-        row.querySelector('b')!.textContent = percent;
-        values.push(row.querySelector('span')!.textContent + ' ' + percent);
+        const label = figure.classList.contains('expanded') && value === 0 ? '<1%' : percent;
+        row.querySelector('b')!.textContent = label;
+        values.push(row.querySelector('span')!.textContent + ' ' + label);
       }
       figure.querySelector('[role=status]')!.textContent = days + ' days. ' + values.join(', ');
     });
@@ -82,4 +91,9 @@ const types = [
   li:before{content:'';position:absolute;background:#95dfca;border-radius:50%;width:.55rem;height:.55rem;left:0;top:-.34rem}
   li:last-child{border-color:transparent}.when{color:#a5e7d4;font-size:.86rem;font-weight:650}li strong{display:block;margin:.3rem 0;font-size:1.11rem}li span:last-child{font-size:.93rem;color:#d0ddec}
   @media(max-width:570px){.row{grid-template-columns:5.3rem 1fr 2.6rem;gap:.5rem}ol{grid-template-columns:1fr}li{border-top:0;border-left:2px solid #759091;padding:0 0 1rem 1rem}li:last-child{padding-bottom:0}li:before{left:-.34rem;top:.4rem}li strong{margin:.1rem 0}}
+  .expanded{background:linear-gradient(118deg,#132a40,#192941 65%,#242b48);padding:clamp(1.1rem,4vw,2rem)}
+  .expanded .row{grid-template-columns:minmax(7.3rem,1fr) 2.7fr 3rem;gap:clamp(.4rem,2vw,1rem);margin:0;padding:.48rem 0;border-bottom:1px solid #ffffff16}
+  .expanded .row>span{font-size:.93rem;line-height:1.3;font-weight:600}.expanded small{display:block;font-size:.72rem;font-weight:400;color:#becddd;margin-top:.15rem}
+  .expanded .track{background:#39495e}.expanded .fill{background:linear-gradient(90deg,#86aacd,#a2e1d5)}
+  .expanded .caption{max-width:56ch}
 </style>
