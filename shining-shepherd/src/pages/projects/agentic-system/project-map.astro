@@ -3,56 +3,123 @@ import Layout from '../../../layouts/Layout.astro';
 
 const overview = '/projects/agentic-system/#context';
 const title = 'How I redesigned the project map';
+const oldMapTokens = 8316;
+const rootTokens = 773;
+// Root plus one topic, measured with o200k_base on September 7, 2026.
+const routes = [
+  { topic: 'Software projects', total: 2003, question: 'Where is the live StreakUp Flutter code?', clue: '“StreakUp” names the product. “Flutter code” asks for its source.', source: 'The entry points to the resolution_tracker directory for live code. It also identifies the docs folder and warns that the desktop copies are stale.' },
+  { topic: 'Tools and apps', total: 2505, question: 'What did we say about the website in an earlier chat?', clue: '“Earlier chat” asks for transcript search. The website name becomes the search term.', source: 'The tools index names Echo. Searching Echo for the domain finds the original exchange.' },
+  { topic: 'Memory and rules', total: 2056, question: 'Where did we save the rule we agreed on?', clue: '“Saved rule” points to curated memory. An exact quote from the discussion would need transcript search.', source: 'The memory index identifies Brain DB and its search tool. The retrieved record supplies the saved rule.' },
+  { topic: 'Media projects', total: 2259, question: 'Where do I resume work on a music thumbnail?', clue: 'The music project name and “resume” point to its media workspace and handoff.', source: 'The media index points to the project handoff, where the next session can pick up the design.' },
+  { topic: 'Business and client work', total: 1610, question: 'Which format should I use for a client proposal?', clue: '“Client proposal” points to business documents and their editorial rules.', source: 'The business index locates the proposal procedure and the visual specification that governs the document.' },
+  { topic: 'Social accounts', total: 1165, question: 'How do I connect another YouTube channel?', clue: '“Another channel” makes this an account setup question.', source: 'The social index points to the YouTube onboarding procedure for the intended channel.' },
+  { topic: 'Runtime and operations', total: 1388, question: 'Which resource policy applies before a background job starts?', clue: '“Resource policy” points to the rules shared by running jobs.', source: 'The operations index locates the resource policy. The agent reads it before scheduling the work.' },
+  { topic: 'Archives and external programs', total: 1844, question: 'Where are the meeting transcripts from before this system existed?', clue: '“Before this system” identifies an older archive.', source: 'The archive index gives the original transcript locations so the agent can check the relevant collection.' },
+];
+const fmt = (n: number) => n.toLocaleString('en-US');
 ---
-<Layout title={title + ' | Alexander Kemos'} description="How a smaller starting map routes an agent to project knowledge, and how I checked what it could still find.">
+<Layout title={title + ' | Alexander Kemos'} description="Follow the same lookup through two project maps and see exactly which text an agent loads.">
   <article class="walk">
-    <a href={overview}>Back to the context chart</a>
+    <a class="back" href={overview}>Back to the context chart</a>
     <header>
       <p class="kicker">Agentic System · Engineering notes</p>
       <h1>{title}</h1>
-      <p class="intro">My original map gave every agent directions to every project. The replacement gives it enough information to choose where to look next.</p>
+      <p class="intro">Finding one repository used to mean reading directions to every project I owned. I kept the directions and changed when the agent reads them.</p>
     </header>
-    <section>
-      <h2>What loads when a session starts?</h2>
-      <p>The old map cost 8,316 tokens before the agent knew its task. I moved the detail into eight topic indexes and kept a 773 token root map. Reading the root and every index now costs <strong>9,419 tokens</strong>. The saving comes from opening only the routes a request needs.</p>
-      <ol class="route" aria-label="How the agent navigates">
-        <li><strong>Root map</strong><span>Choose the relevant subject.</span></li>
-        <li><strong>Topic index</strong><span>Find the project or procedure.</span></li>
-        <li><strong>Project record</strong><span>Read the current instructions or evidence.</span></li>
-      </ol>
-      <p>With shared session rules already loaded, the default startup text fell from 13,821 to 2,614 tokens. Those counts describe text supplied to the model. Billing and response time were outside this measurement.</p>
+    <section class="experiment" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">One lookup, two maps</h2>
+      <p class="experiment-intro">Pick a subject to trace a request through both designs.</p>
+      <label id="subject-picker" hidden>Subject
+        <select id="subject">{routes.map((r,i) => <option value={i}>{r.topic}</option>)}</select>
+      </label>
+      {routes.map((r,i) => (
+        <div class="example" data-example={i}>
+          <h3>{r.question}</h3>
+          <div class="comparison">
+            <div><p>Earlier · full map</p><strong>{fmt(oldMapTokens)}</strong><small>map tokens</small>
+              <div class="track"><i class="old"></i></div>
+              <p>Load the whole directory. Find the relevant entry among all eight subjects.</p>
+            </div>
+            <div><p>Redesign · selected route</p><strong>{fmt(r.total)}</strong><small>map tokens</small>
+              <div class="track"><i class="new" style={`width:${r.total / oldMapTokens * 100}%`}></i></div>
+              <p>{fmt(rootTokens)} for the root + {fmt(r.total - rootTokens)} for {r.topic.toLowerCase()}. The other seven indexes stay closed.</p>
+            </div>
+          </div>
+          <dl><dt>How the agent chooses</dt><dd>{r.clue}</dd><dt>What it finds</dt><dd>{r.source}</dd></dl>
+        </div>
+      ))}
+      <p class="caption">September 7, 2026 · Map text only. Opening the destination document or running a search adds its own context.</p>
     </section>
-    <section>
-      <h2>Where does a real request go?</h2>
-      <p>When I asked for an earlier conversation about my website, the tools index identified Echo as the transcript search tool. The agent searched for the domain name, recovered the original exchange, then compared the draft with the published page. The map supplied directions. Echo supplied the conversation. The comparison established which changes still needed publishing.</p>
-      <p>For a saved rule or decision, the agent can query curated memory instead. <a href="/projects/hippocampus/">How Hippocampus retrieves and ranks memories</a></p>
+    <section class="text">
+      <h2>How does a subject become a file location?</h2>
+      <p>The original map was one Markdown file. Each entry paired a path with a short description. That worked, but the model received all 8,316 tokens even for a lookup that needed one line.</p>
+      <p>I split those entries into eight Markdown indexes. The new root lists each subject, names and phrases people use for it, and a link to its index. The agent interprets the request, follows a matching link, then checks the file or directory named in the entry. A migration check accounted for all 159 substantive lines from the original map.</p>
+      <p>Take two requests that both mention StreakUp. “Find the Flutter code” belongs under software projects. “Resume the promotional reel” belongs under social accounts, where the reel playbook and handoff live. The project name narrows the search. What the person wants to do decides which source can answer.</p>
+      <p>When a request spans subjects, the agent can open both. Preparing a lecture audio job can require the media readiness checklist and the operations resource policy. If an alias is unfamiliar, the agent searches the index text, checks filenames in the likely project area, and asks for clarification if several candidates still fit.</p>
     </section>
-    <section>
-      <h2>How did I check the smaller map?</h2>
-      <p>On September 7, 2026, fresh agent sessions worked through the same 16 requests. The check compared returned locations with expected paths and verified that the files existed. One request named an unknown project. Acknowledging the gap was the correct answer.</p>
-      <p>The old map passed all 16. The smaller map passed 15 on its first run: it missed the exact launcher filename. I added a direct pointer and clarified the route to transcript search. A targeted recheck brought the total to 16 correct outcomes. That last step rechecked the affected cases; a fresh set of unseen questions would test generalization.</p>
+    <section class="text">
+      <h2>Where do the token savings come from?</h2>
+      <p>At the September snapshot, the root alone cost <strong>773 tokens</strong>. The root plus one subject cost <strong>1,165 to 2,505</strong>. Loading every subject cost <strong>9,419</strong>, more than the original map. Each route saves context only while unrelated directions stay on disk.</p>
+      <p>The overview chart also measures the whole default startup. With shared rules already present, the smaller map and leaner startup instructions together brought that payload from <strong>13,821 to 2,614 tokens</strong>. These are text counts measured with the <code>o200k_base</code> tokenizer. Billing and response time were outside the test.</p>
     </section>
-    <section>
+    <section class="text">
+      <h2>Could it still find the right place?</h2>
+      <p>Fresh agent sessions answered the same 16 requests against known locations on September 7, 2026. The old map got all 16 right. The smaller map got 15 right on its first pass and missed an exact launcher filename. I added a direct pointer and clarified the transcript search route. A targeted recheck brought the total to 16 correct outcomes, including one unknown project the agent correctly left unresolved.</p>
+      <p>For the website request, the agent used Echo to recover the actual conversation, then checked the draft against the published page. For saved decisions, it can follow the memory route to <a href="/projects/hippocampus/">Hippocampus</a>.</p>
+    </section>
+    <section class="text">
       <h2>Which parts happen automatically?</h2>
-      <p>A startup hook supplies shared rules. The agent then chooses a route or searches stored procedures for the task at hand. A separate release hook checks recognized shipping commands before execution. Reading the right instructions helps an agent prepare a change. Authorization to publish it comes from me.</p>
+      <p>A startup hook supplies shared rules. The agent chooses the subject and reads the relevant sources. A separate release hook checks recognized shipping commands before execution. Authorization to publish comes from me.</p>
     </section>
     <footer><a href={overview}>Return to the context chart</a></footer>
   </article>
 </Layout>
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#subject');
+  const picker = document.querySelector<HTMLLabelElement>('#subject-picker');
+  const examples = document.querySelectorAll<HTMLElement>('[data-example]');
+  function showRoute() {
+    for (const example of examples) example.hidden = example.dataset.example !== select?.value;
+  }
+  if (select && picker) {
+    showRoute();
+    picker.hidden = false;
+    select.addEventListener('change', showRoute);
+  }
+</script>
 <style>
-  .walk { max-width: 48rem; margin: 0 auto; color: #26334b; font-size: 1.04rem; line-height: 1.7; }
+  .walk { max-width: 58rem; margin: 0 auto; color: #26334b; font-size: 1.04rem; line-height: 1.65; }
   .walk a { color: #4842ad; text-decoration: underline; text-underline-offset: .2em; }
-  header { margin: 2.5rem 0 2rem; }
+  .back { font-size: .9rem; }
+  header { margin: 2rem 0 1.6rem; }
   .kicker { color: #6159af; font-size: .8rem; font-weight: 700; letter-spacing: .07em; }
-  h1 { font-size: clamp(2.2rem,6vw,3.6rem); line-height: 1.05; letter-spacing: -.045em; color: #15213a; margin: .6rem 0 1rem; }
-  .intro { font-size: 1.2rem; }
-  section { padding: 1.5rem 0; border-top: 1px solid #b9c5d9; }
-  h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.25; margin: 0 0 .8rem; }
-  p + p { margin-top: .9rem; }
-  .route { display: grid; grid-template-columns: repeat(3,1fr); padding: 1.25rem; gap: 1rem; margin: 1.3rem 0; background: #14253b; color: #f4f7ff; border-radius: .8rem; }
-  .route li span { display: block; color: #ccd9e9; font-size: .92rem; }
-  .route strong { color: #9ae4d2; }
-  footer { padding: 1rem 0 2rem; }
-  @media(max-width:600px){ .route { grid-template-columns: 1fr; } }
+  h1 { font-size: clamp(2.2rem,5vw,3.6rem); line-height: 1.07; letter-spacing: -.045em; color: #15213a; margin: .55rem 0 .8rem; }
+  .intro { font-size: 1.17rem; max-width: 64ch; }
+  h2 { font-size: clamp(1.35rem,3vw,1.65rem); font-weight: 680; line-height: 1.23; }
+  .experiment { background: #14263b; color: #f3f7fb; padding: clamp(1.1rem,3vw,2rem); border-radius: 1rem; }
+  .experiment-intro, .caption { color: #c3d2e1; }
+  .experiment-intro { margin: .3rem 0 .85rem; }
+  #subject-picker { display: flex; align-items: center; gap: .7rem; color: #c3d2e1; font-size: .87rem; }
+  #subject-picker[hidden], .example[hidden] { display: none; }
+  select { color: #fff; background: #233b52; border: 1px solid #708398; border-radius: .4rem; padding: .4rem .6rem; font: inherit; max-width: 100%; }
+  select:focus-visible { outline: 2px solid #98ead9; outline-offset: 3px; }
+  h3 { font-size: clamp(1.2rem,2.5vw,1.55rem); line-height: 1.3; font-weight: 650; margin: 1.3rem 0 .9rem; }
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+  .comparison > div { border-top: 1px solid #526577; padding-top: .65rem; }
+  .comparison p { font-size: .9rem; color: #d4dfeb; }
+  .comparison strong { font-size: 2.1rem; line-height: 1.3; letter-spacing: -.045em; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .comparison > div:last-child strong { color: #9ae4d2; }
+  small { font-size: .82rem; margin-left: .4rem; color: #c3d2e1; }
+  .track { height: .42rem; border-radius: 1rem; background: #31465a; margin: .4rem 0 .65rem; overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: inherit; }
+  .old { background: #bab4ee; }
+  .new { background: #88ddcb; }
+  dl { border-top: 1px solid #526577; margin: 1rem 0 .8rem; padding-top: .85rem; display: grid; grid-template-columns: 10.5rem 1fr; gap: .45rem 1rem; font-size: .94rem; }
+  dt { color: #a3e4d5; font-weight: 650; }
+  .caption { font-size: .77rem; }
+  .text, footer { max-width: 70ch; padding: 1.6rem 0; }
+  .text + .text, footer { border-top: 1px solid #bec8d8; }
+  .text p { margin-top: .8rem; }
+  @media(max-width:600px){ .comparison { grid-template-columns: 1fr; gap: .7rem; } dl { display: block; } dd + dt { margin-top: .5rem; } #subject-picker { align-items: flex-start; flex-direction: column; gap: .2rem; } }
   @media(prefers-color-scheme:dark){ .walk,h1 {color:#e1e9f6;} .walk a,.kicker {color:#b7b2ff;} }
 </style>
