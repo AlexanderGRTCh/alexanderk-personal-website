@@ -6,7 +6,7 @@
     "sections": [
       {
         "heading": "Search by name and by meaning",
-        "body": "Imagine asking why a report switched to SQLite. Full text search can match the database name exactly. Vector search can also find a note about choosing an embedded database. Brain combines the two ranked lists by position, so a result that appears near the top of both gets more weight."
+        "body": "Suppose I ask where a project stores its decisions. Keyword search can match the project name exactly. Vector search can find a note that describes the same decision in different words. Brain combines the two ranked lists, giving more weight to records that appear near the top of both."
       },
       {
         "heading": "Choose what fits in context",
@@ -33,16 +33,13 @@
         }
       },
       {
-        "heading": "Why I moved from Postgres to SQLite",
-        "body": "The earlier Docker setup ran Postgres with pgvector. On a single Windows workstation I wanted memory search to work without keeping a database server running. SQLite’s write ahead log lets readers continue while one writer records changes. The migration imported the old vectors, and sqlite-vec now searches them in the same file as the notes."
+        "id": "why-i-moved-from-postgres-to-sqlite",
+        "heading": "How the workspace stores memory",
+        "body": "Brain and Echo use separate tables in one SQLite file on the workstation. SQLite’s write ahead log lets readers continue while a writer saves new records. The sqlite-vec extension searches the stored vectors inside the same database."
       },
       {
         "heading": "Why the embedding model stays fixed",
         "body": "An embedding represents a note as coordinates. A query and a stored note need coordinates from the same model for distance to mean anything. Brain uses OpenAI’s text-embedding-3-small with 1,536 dimensions. Changing models would require rebuilding the affected index and checking retrieval quality. Mixing old and new coordinates would make the rankings unreliable."
-      },
-      {
-        "heading": "Which indexing ideas did I defer?",
-        "body": "I considered a temporal knowledge graph to track relationships as they change. It would add a second database and another indexing process to operate. I also considered adding surrounding context to each excerpt before embedding it. I deferred that experiment so I could measure the effect of changes to extracted procedures separately. Both are design alternatives. Neither runs in the retrieval path described here."
       },
       {
         "heading": "Recover the original wording",

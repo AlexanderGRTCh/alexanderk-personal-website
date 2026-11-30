@@ -13,8 +13,8 @@
         "body": "The Telegram attachment handler saves an incoming voice file. When I ask for transcription, the bot passes the saved file or URL to the Python speech tool. By default, faster Whisper runs the large v3 model on the GPU and the bot returns a text file. I can read that text before deciding how to use it."
       },
       {
-        "heading": "Recovering from a CLI update",
-        "body": "A desktop update once moved the Codex executable while the bot was still running. The adapter now resolves the executable for each call. It retries a missing executable only if the path changed before launch. Replaying a turn that already started could repeat work."
+        "heading": "When a launch can be retried",
+        "body": "The Telegram adapter locates the Codex executable for each call. If the executable moves before launch, the adapter can retry with the new path. Once the turn starts, replaying it could repeat an action."
       }
     ],
     "stack": [
@@ -40,8 +40,8 @@
         "body": "For a case with an exhaustive answer key, missing a known serious defect or reporting an unmatched serious finding fails the run. A partial reference case can allow extra findings because the answer key may omit genuine problems. Across repeated runs, the harness records whether every run passed."
       },
       {
-        "heading": "What the evidence supports",
-        "body": "The deterministic scorer works with saved findings. The separate judge panel and equal budget single model comparison are specified interfaces in the evaluation harness. The two recorded review runs in the overview show that the workflow ran and what it cost. Measuring whether a team beats one strong reviewer still needs that controlled comparison."
+        "heading": "How to read a review result",
+        "body": "The scorer compares saved findings with the known defects in a reference case. Recall tells me which serious issues the reviewers caught. The run ledger separately records how many rounds they took and their estimated cost."
       }
     ],
     "stack": [

@@ -13,20 +13,17 @@
         "body": "A PowerShell launcher selects the lead for a command line session. Python adapters handle differences in model names, reasoning settings and structured replies. For example, when a workflow asks for a Claude model by name, the Codex adapter resolves a suitable model from its own catalog and uses a JSON schema for the reply."
       },
       {
-        "heading": "When an update disconnects the tools",
-        "body": "A Codex update once removed the shared tool connection from the launcher’s configuration. Now the launcher checks it on startup, backs up the configuration before repair and restores missing managed settings while preserving user preferences. After a CLI version change it also verifies that the shared rules file exists and that Codex lists the tool connection. A failed check stops the launch with a visible error."
+        "id": "when-an-update-disconnects-the-tools",
+        "heading": "How the launcher checks its tools",
+        "body": "The launcher checks the shared tool connection at startup. It backs up its configuration before restoring missing settings and preserves user preferences. When the CLI version changes, it also checks that the shared rules file exists and the tool connection is visible."
       },
       {
         "heading": "Where the shared workspace runs",
-        "body": "I moved daily operation from the earlier Docker gateway to a Windows workstation. Both leads can use the existing project files, scheduled jobs and GPU tools there. Switching model providers is supported in that environment. Moving the host itself would also require reproducing and testing those services."
+        "body": "Claude and Codex both use the project files, scheduled jobs and GPU tools on my Windows workstation. Switching the lead keeps that working environment in place."
       },
       {
         "heading": "How I qualify an API specialist",
-        "body": "A project can also call a provider for one stage. In September 2026 I used a Greek transcript sample to compare outputs. Gemini Flash was validated for cleanup and translation, and Gemini was also tested for judging and repair. A Kimi call to Moonshot AI completed but omitted the required segments field. Acceptance depends on the returned data passing the stage’s checks. The routine cross review loop uses Claude and Codex."
-      },
-      {
-        "heading": "Why I retired the control panel",
-        "body": "I built Ktisis Cockpit to operate my Windows sessions from a browser or phone. Multiple devices could watch a session, but only one could type at a time. As the providers’ own apps improved, I retired Cockpit from daily use. The shared project files and adapters still serve either lead."
+        "body": "A project can call an API specialist for one stage. Gemini Flash handles transcript cleanup and translation on a validated route. The same stage can call Kimi through Moonshot AI and checks that the reply includes the required transcript segments before accepting it. Claude and Codex handle the routine cross review."
       }
     ],
     "stack": ["PowerShell", "Python", "Claude Code", "Codex CLI", "Model Context Protocol"],
@@ -35,7 +32,7 @@
   {
     "slug": "review-and-release",
     "title": "When a second reviewer earns a round",
-    "summary": "A review of my own tooling caught a test writing to the real state file. The two reviewers could flag the mistake. I still had to decide what to ship.",
+    "summary": "Claude and Codex review the same work independently. I use their findings to decide which changes to accept and when to release them.",
     "sections": [
       {
         "heading": "Give both reviewers the same work",
@@ -44,10 +41,6 @@
       {
         "heading": "Recognize repetition",
         "body": "The review tracks where high or critical architectural findings appear. Routine reviews can end after one round without a new problem location. Architecture and release reviews look for two such rounds, with a four round maximum. When the question is a choice between designs, a separate loop tracks agreement on a proposal and retains objections."
-      },
-      {
-        "heading": "What a real review caught",
-        "body": "On June 18, 2026, a three round review found that the review hook’s own test changed the state used by real runs. I redirected the test to a temporary directory. The equal budget comparison with a single reviewer is still open."
       },
       {
         "heading": "Who authorizes release",

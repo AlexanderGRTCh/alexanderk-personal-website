@@ -12,6 +12,7 @@ interface EngineeringNote {
   decision: string;
   stack: string[];
   sections: {
+    id?: string;
     heading: string;
     body: string;
     table?: { columns: string[]; rows: string[][] };

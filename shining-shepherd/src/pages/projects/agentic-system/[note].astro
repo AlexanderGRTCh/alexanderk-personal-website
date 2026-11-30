@@ -9,7 +9,8 @@ export function getStaticPaths() {
 const { note } = Astro.props;
 const stage = stages.find(s => s.links.some(([slug]) => slug === note.slug));
 const related = (stage?.links ?? []).filter(([slug]) => slug !== note.slug);
-const sectionId = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+const sectionId = (section: { id?: string; heading: string }) =>
+  section.id ?? section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
 ---
 <Layout title={note.title + ' | Agentic System | Alexander Kemos'} description={note.summary}>
   <article class="brief">
@@ -18,9 +19,9 @@ const sectionId = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+
     <NoteFigure slug={note.slug} />
     <aside><h2>Design decision</h2><p>{note.decision}</p></aside>
     <div class="stack"><h2>Technology</h2><ul>{note.stack.map((item)=><li>{item}</li>)}</ul></div>
-    {note.sections.length >= 5 && <nav class="contents" aria-label="Sections in this note">{note.sections.map(section => <a href={'#' + sectionId(section.heading)}>{section.heading}</a>)}</nav>}
+    {note.sections.length >= 5 && <nav class="contents" aria-label="Sections in this note">{note.sections.map(section => <a href={'#' + sectionId(section)}>{section.heading}</a>)}</nav>}
     {note.sections.map(section => (
-      <section id={sectionId(section.heading)}>
+      <section id={sectionId(section)}>
         <h2>{section.heading}</h2>
         <p>{section.body}</p>
         {section.table && (

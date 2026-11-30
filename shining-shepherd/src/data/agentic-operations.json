@@ -14,7 +14,7 @@
       },
       {
         "heading": "What the transport test measured",
-        "body": "In an October 21, 2026 test with 16 synthetic tool servers, the backend used 129 threads with direct pipes and 73 through the gateway. The starting count was 56. A separate comparison matched all 101 tool definitions across five real integrations. On October 29 the application stalled again. The measurements establish a reduction in backend threads under the test conditions. The cause of the later stall remained open."
+        "body": "In a test with 16 synthetic tool servers, the backend used 129 threads with direct pipes and 73 through the gateway, from a baseline of 56. A separate comparison matched all 101 tool definitions across five real integrations. The thread counts measure backend load under those test conditions."
       }
     ],
     "stack": ["Python", "Model Context Protocol", "Node.js", "Windows Job Objects"],
@@ -34,8 +34,8 @@
         "body": "Suppose the watcher saves a conversation’s facts but transcript indexing fails. Three records answer three different questions. The heartbeat tells me when the job last succeeded. The session watermark tells me how far curated extraction read. Echo’s separate indexing record tells me that the transcript still needs a retry. The next sweep can finish Echo even when the source file is unchanged and extraction has already advanced."
       },
       {
-        "heading": "A repair with countable results",
-        "body": "On November 18, 2026, a repair recovered 49 curated memories and 1,399 searchable transcript chunks from six previously failed archived sessions. Eight regression tests passed in that repair. The nightly consolidation job also checks whether the monitor itself has gone quiet. Both jobs require the same workstation and an interactive logon, so a machine outage interrupts that coverage."
+        "heading": "Who watches the monitor?",
+        "body": "The nightly consolidation job checks the monitor’s last successful run. That gives me a second signal if the monitor stops reporting. Both jobs require the workstation and an interactive logon, so neither can report a machine outage from that machine."
       }
     ],
     "stack": ["Python", "Windows Task Scheduler", "SQLite", "JSON"],
