@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "shared-tools",
+    "title": "How different assistants use the same tools",
+    "summary": "A request to search memory or transcribe audio reaches the same local implementation from either coding assistant. A separate Windows gateway handles the cost of keeping many tool connections open.",
+    "sections": [
+      {
+        "heading": "One contract for each operation",
+        "body": "The Python bridge describes each operation using the Model Context Protocol, or MCP. An assistant can discover that memory search takes a query, a result limit and an optional memory tier. The bridge passes those arguments to the existing memory program. Transcription follows the same pattern with a different implementation. The catalog contained 12 operations when inspected on November 30, 2026."
+      },
+      {
+        "heading": "Give each conversation its own connection",
+        "body": "Each open chat can bring several tool processes with it. On Windows, their input and output pipes put pressure on the coding assistant's backend. I built a local HTTP gateway to handle those pipes. Each session still gets its own tool process, so two chats can hold different tool state. If a connection drops after a tool acts, the gateway leaves the call for the operator to reconcile. Replaying it could perform the action twice."
+      },
+      {
+        "heading": "What the transport test measured",
+        "body": "In an October 21, 2026 test with 16 synthetic tool servers, the backend used 129 threads with direct pipes and 73 through the gateway. The starting count was 56. A separate comparison matched all 101 tool definitions across five real integrations. On October 29 the application stalled again. The measurements establish a reduction in backend threads under the test conditions. The cause of the later stall remained open."
+      }
+    ],
+    "stack": ["Python", "Model Context Protocol", "Node.js", "Windows Job Objects"],
+    "decision": "I kept tool processes separate and moved pipe handling to the gateway. That preserves each conversation's state at the cost of a process and a small lifetime guard per session."
+  },
+  {
+    "slug": "runtime-recovery",
+    "title": "Recovering work after a background job fails",
+    "summary": "A completed background run can still leave a gap in memory. The system records when a job finished, when it produced work and where each conversation should resume.",
+    "sections": [
+      {
+        "heading": "Read the two clocks",
+        "body": "Each monitored job writes a small JSON heartbeat. At startup it marks itself running. A successful finish updates last_ok. Only a run that produces work also updates last_work_ts. An error records the failure and preserves both timestamps. A monitor checks every 30 minutes and flags jobs with no recorded success or whose last success is over two expected intervals old. Yesterday’s work timestamp can be perfectly healthy if no new sessions arrived."
+      },
+      {
+        "heading": "Keep the unfinished step",
+        "body": "Suppose the watcher saves a conversation’s facts but transcript indexing fails. Three records answer three different questions. The heartbeat tells me when the job last succeeded. The session watermark tells me how far curated extraction read. Echo’s separate indexing record tells me that the transcript still needs a retry. The next sweep can finish Echo even when the source file is unchanged and extraction has already advanced."
+      },
+      {
+        "heading": "A repair with countable results",
+        "body": "On November 18, 2026, a repair recovered 49 curated memories and 1,399 searchable transcript chunks from six previously failed archived sessions. Eight regression tests passed in that repair. The nightly consolidation job also checks whether the monitor itself has gone quiet. Both jobs require the same workstation and an interactive logon, so a machine outage interrupts that coverage."
+      }
+    ],
+    "stack": ["Python", "Windows Task Scheduler", "SQLite", "JSON"],
+    "decision": "I kept job status in small files that an operator can read directly. The processing bookmarks and pending transcript work stay in SQLite, where the next run can find them."
+  }
+]

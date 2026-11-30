@@ -1,0 +1,81 @@
+[
+  {
+    "slug": "session-entry",
+    "title": "How a request enters the workspace",
+    "summary": "A message can start a session, resume a conversation or ask a tool to do one job. The input path decides which of those happens.",
+    "sections": [
+      {
+        "heading": "A conversation that survives the next message",
+        "body": "In the desktop launcher, I choose Claude or Codex for the session. From my phone, the Telegram bot accepts an owner message and tracks the active conversation and call. If a second message arrives while the first is running, the bot reports that it is busy and holds the request for an explicit retry. That keeps two replies from racing to update the same conversation."
+      },
+      {
+        "heading": "What happens to a voice note",
+        "body": "The Telegram attachment handler saves an incoming voice file. When I ask for transcription, the bot passes the saved file or URL to the Python speech tool. By default, faster Whisper runs the large v3 model on the GPU and the bot returns a text file. I can read that text before deciding how to use it."
+      },
+      {
+        "heading": "Recovering from a CLI update",
+        "body": "A desktop update once moved the Codex executable while the bot was still running. The adapter now resolves the executable for each call. It retries a missing executable only if the path changed before launch. Replaying a turn that already started could repeat work."
+      }
+    ],
+    "stack": [
+      "Python",
+      "Telegram Bot API",
+      "Codex CLI",
+      "faster Whisper",
+      "CUDA"
+    ],
+    "decision": "I keep the conversation, an uploaded file and a command as separate inputs. Receiving a file should not silently turn its contents into instructions."
+  },
+  {
+    "slug": "review-evaluation",
+    "title": "How I check a reviewer’s findings",
+    "summary": "When two reviewers agree, I still want to know whether they caught a problem with a known answer.",
+    "sections": [
+      {
+        "heading": "Grade against a known case",
+        "body": "The Python evaluation harness reads a saved review and a reference case with known defects. It validates the JSON, matches each finding to at most one expected defect, then reports how many critical and high severity issues the reviewer found. A duplicate report cannot earn credit for a second discovery."
+      },
+      {
+        "heading": "What counts as a pass?",
+        "body": "For a case with an exhaustive answer key, missing a known serious defect or reporting an unmatched serious finding fails the run. A partial reference case can allow extra findings because the answer key may omit genuine problems. Across repeated runs, the harness records whether every run passed."
+      },
+      {
+        "heading": "What the evidence supports",
+        "body": "The deterministic scorer works with saved findings. The separate judge panel and equal budget single model comparison are specified interfaces in the evaluation harness. The two recorded review runs in the overview show that the workflow ran and what it cost. Measuring whether a team beats one strong reviewer still needs that controlled comparison."
+      }
+    ],
+    "stack": [
+      "Python",
+      "JSON Schema",
+      "Reference cases",
+      "Severity based recall"
+    ],
+    "decision": "I keep operational evidence separate from quality evidence. A review that finishes within its round limit proves the loop worked. A known answer lets me check what the reviewers missed."
+  },
+  {
+    "slug": "compute-limits",
+    "title": "How I bound a compute job",
+    "summary": "A job can finish its work while its rented GPU keeps billing. I treat the output, the spending deadline and proof of shutdown as separate parts of the job.",
+    "sections": [
+      {
+        "heading": "Before dispatch",
+        "body": "For local workloads, the resource policy calls for checking CPU, free memory and GPU memory before starting another heavy job. For rented compute, I calculate how much runtime the remaining authorized spend covers, including overlapping jobs and headroom for shutdown."
+      },
+      {
+        "heading": "If the coordinator disappears",
+        "body": "The Python watchdog watches for a durable completion marker in object storage and tracks elapsed time against the allowed duration and spend. A watchdog on the workstation can survive the coordinator process, but powering off the workstation stops it too. The current operating rule therefore requires an independent cutoff before launch."
+      },
+      {
+        "heading": "What counts as finished",
+        "body": "A disposable job must persist its results outside the container, terminate the exact pod and verify its absence with the provider. The receipt records the outcome. Finding the output proves the work completed. Checking the resource separately tells me whether the rented machine was actually released."
+      }
+    ],
+    "stack": [
+      "Python",
+      "Object storage",
+      "RunPod API",
+      "Windows"
+    ],
+    "decision": "I separate the lifetime of the output from the lifetime of the GPU. It lets me shut the machine down promptly and retrieve the result later."
+  }
+]

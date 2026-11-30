@@ -1,0 +1,74 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { base, notes, noteUrl, stages } from '../../../data/agentic-notes';
+
+const extra = [
+  { slug: 'project-map', title: 'How I redesigned the project map', summary: 'Follow one lookup through the old map and the eight subject indexes.' }
+];
+---
+<Layout title="System architecture | Agentic System | Alexander Kemos" description="Follow a request from a lead agent through memory, tools, specialist review and a human release decision.">
+  <article class="atlas">
+    <a class="back" href={base}>Back to the case study</a>
+    <header>
+      <p class="kicker">Agentic System · Architecture</p>
+      <h1>Inside the workspace</h1>
+      <p class="intro">When I ask an agent to pick up a project, it has to find our last decision, act on it and show me what changed. Here’s how those pieces connect.</p>
+    </header>
+    <figure class="circuit" aria-labelledby="flow-title">
+      <figcaption><strong id="flow-title">The path of a request</strong><span>Each link opens the implementation behind that step.</span></figcaption>
+      <ol class="flow">
+        {stages.map((stage) => <li class="station">
+          <span class="port" aria-hidden="true"></span>
+          <span class="step">{stage.step}</span>
+          <h2>{stage.name}</h2>
+          <p>{stage.text}</p>
+          <ul>{stage.links.map(([slug,label]) => <li><a href={noteUrl(slug)}>{label}</a></li>)}</ul>
+        </li>)}
+      </ol>
+      <div class="return"><span class="return-line" aria-hidden="true"></span><p><b>Across sessions</b> <a href={noteUrl('memory-lifecycle')}>Saved decisions and indexed transcripts</a> give the next lead somewhere to resume. <a href={noteUrl('runtime-recovery')}>Checkpoints and job monitoring</a> help recover unfinished work.</p></div>
+    </figure>
+    <section class="library">
+      <h2>Engineering notes</h2>
+      <div class="index">
+        {[...notes, ...extra].map((note) => <a href={noteUrl(note.slug)}><strong>{note.title}</strong><span>{note.summary}</span></a>)}
+      </div>
+    </section>
+  </article>
+</Layout>
+<style>
+  .atlas{max-width:66rem;margin:0 auto;color:#22314a}
+  .back,.library a{color:#4842ad}
+  a:focus-visible{outline:3px solid #887af0;outline-offset:4px;border-radius:3px}
+  .back{font-weight:600;font-size:.93rem}
+  header{max-width:47rem;margin:2rem 0 1.65rem}
+  .kicker,.step{font-size:.75rem;font-weight:700;letter-spacing:.07em}
+  .kicker{color:#5c55a1}
+  h1{font-size:clamp(2.5rem,6vw,4.1rem);letter-spacing:-.055em;line-height:1.04;font-weight:700;margin:.6rem 0 .9rem}
+  .intro{font-size:1.13rem;line-height:1.55;max-width:63ch}
+  .circuit{border-radius:1.2rem;background:radial-gradient(ellipse at 75% 0%,#27395b 0%,transparent 70%),#101f33;color:#f4f8fc;padding:clamp(1.3rem,3.1vw,2.4rem)}
+  figcaption{display:grid;gap:.25rem;margin-bottom:1.45rem}
+  figcaption strong,.library h2{font-size:1.55rem;letter-spacing:-.025em;font-weight:650}
+  figcaption span,.station p,.return p{font-size:.92rem;line-height:1.5;color:#d4dfed}
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;list-style:none}
+  .station{position:relative;border-top:2px solid #69809b;padding:1.05rem 1.1rem 0 0}
+  .station:last-child{border-color:transparent;padding-right:0}
+  .port{position:absolute;top:-.36rem;left:0;background:#a3e6d4;border-radius:50%;width:.6rem;height:.6rem;box-shadow:0 0 0 4px #21364b}
+  .station:last-child .port{background:#ffd28a}
+  .step{color:#a7ecda;text-transform:uppercase;font-size:.7rem}
+  .station:last-child .step{color:#ffd28a}
+  .station h2{font-size:1.06rem;font-weight:670;line-height:1.3;margin:.35rem 0 .45rem}
+  .station ul{list-style:none;padding:0;margin:.85rem 0 0;display:grid;gap:.4rem}
+  .circuit a{color:#c5d4ff;text-decoration:underline;text-underline-offset:.22rem;font-size:.88rem}
+  .circuit a:hover{color:white}
+  .return{display:flex;align-items:center;gap:1.1rem;border-top:1px solid #43536d;margin-top:1.6rem;padding-top:.95rem}
+  .return-line{display:block;width:2.8rem;height:1rem;border-left:2px solid #8edac7;border-bottom:2px solid #8edac7;border-radius:0 0 0 .6rem;flex:none}
+  .return b{color:#a7ecda;margin-right:.4rem}
+  .return a{white-space:normal}
+  .library{margin:2.1rem 0}
+  .index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem;margin-top:.7rem}
+  .index a{display:grid;align-content:start;gap:.2rem;padding:1rem 0;border-top:1px solid #c3cede}
+  .index strong{font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+  .index span{font-size:.92rem;line-height:1.5;color:#475569}
+  @media(max-width:760px){.flow,.index{grid-template-columns:1fr}.station,.station:last-child{border:0;border-left:2px solid #69809b;padding:0 0 1.35rem 1.2rem}.station:last-child{border-color:transparent;padding-bottom:0}.port{top:.45rem;left:-.36rem}.station ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-top:.55rem}.return-line{display:none}}
+  @media(prefers-color-scheme:dark){.atlas{color:#e4ebf8}.back,.kicker,.library a{color:#c5c1ff}.index span{color:#bfccdc}.index a{border-color:#495975}}
+</style>

@@ -24,7 +24,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
     <header>
       <p class="kicker">Agentic System · Engineering notes</p>
       <h1>{title}</h1>
-      <p class="intro">Finding one repository used to mean reading directions to every project I owned. I kept the directions and changed when the agent reads them.</p>
+      <p class="intro">I built a hierarchical Markdown index. One short file lists subjects and their aliases, then links to eight topic indexes. The agent picks the subject that fits the request and reads its paths, leaving unrelated indexes on disk.</p>
     </header>
     <section class="experiment" aria-labelledby="lookup-title">
       <h2 id="lookup-title">One lookup, two maps</h2>
@@ -71,7 +71,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
       <h2>Which parts happen automatically?</h2>
       <p>A startup hook supplies shared rules. The agent chooses the subject and reads the relevant sources. A separate release hook checks recognized shipping commands before execution. Authorization to publish comes from me.</p>
     </section>
-    <footer><a href={overview}>Return to the context chart</a></footer>
+    <footer><a href={overview}>Return to the context chart</a> · <a href="/projects/agentic-system/architecture/">Explore the architecture map</a></footer>
   </article>
 </Layout>
 <script>

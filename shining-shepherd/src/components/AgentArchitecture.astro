@@ -9,7 +9,7 @@ const leads = [
 const specialists = [
   { name: 'Qwen', role: 'Supervised coding worker', does: 'Answers a specific code question or prepares an edit. I also use it directly in its desktop app.', tag: 'Bounds', scope: 'Limits on time, turns and tool calls.' },
   { name: 'Profiles', role: 'Specialists by instruction', does: 'A mobile game design specialist; a comprehension reviewer who reads as a first time listener.', tag: 'Returns', scope: 'Each defines its evidence and what it returns.' },
-  { name: 'Whisper', role: 'Local transcription', does: 'Telegram voice messages, transcribed on my GPU with faster Whisper large v3.', tag: 'Output', scope: 'The transcript becomes the instruction.' },
+  { name: 'Whisper', role: 'Local transcription', does: 'On request, faster Whisper large v3 transcribes a saved audio file on my GPU.', tag: 'Output', scope: 'Telegram returns the transcript as a text file.' },
 ];
 const shared = ['One rule set', 'Project maps', 'Memory and transcript search', '12 MCP tools', 'Decision log'];
 ---
@@ -52,7 +52,7 @@ const shared = ['One rule set', 'Project maps', 'Memory and transcript search', 
     <ul class="ags-specialists">
       {specialists.map((s) => (
         <li class="ags-spec">
-          <strong>{s.name}</strong>
+          <strong><a href={s.name === 'Whisper' ? '/projects/agentic-system/session-entry/' : s.name === 'Qwen' ? '/projects/agentic-system/worker-supervision/' : '/projects/agentic-system/subject-rules/'}>{s.name}</a></strong>
           <span class="ags-spec-role">{s.role}</span>
           <span class="ags-does">{s.does}</span>
           <span class="ags-limit"><b>{s.tag}</b>{s.scope}</span>

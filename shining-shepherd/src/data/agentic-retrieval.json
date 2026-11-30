@@ -1,0 +1,97 @@
+[
+  {
+    "slug": "memory-retrieval",
+    "title": "Finding a decision and the conversation behind it",
+    "summary": "Hippocampus is the memory system. Its curated store, Brain, holds decisions. Echo indexes conversation excerpts so a returning assistant can check what was said. Both use the same SQLite file.",
+    "sections": [
+      {
+        "heading": "Search by name and by meaning",
+        "body": "Imagine asking why a report switched to SQLite. Full text search can match the database name exactly. Vector search can also find a note about choosing an embedded database. Brain combines the two ranked lists by position, so a result that appears near the top of both gets more weight."
+      },
+      {
+        "heading": "Choose what fits in context",
+        "body": "By default each search returns up to 30 candidates before fusion. Brain keeps up to ten using maximal marginal relevance, which discounts candidates similar to ones already selected. It then scores the shortlist using relevance, stored importance and age. The age term declines faster for a task than for an architecture decision. Computing a new query embedding requires an external service."
+      },
+      {
+        "heading": "What kind of memory is this?",
+        "body": "One session can leave three different records. “The code lives in this repository” is a fact in the semantic tier. “We repaired the build today” is an event stored as a task in the episodic tier. “Run this check before the next release” is an inferred procedure stored as a soft rule in the procedural tier. A deliberately curated rule has its own type. This distinction lets an agent search for instructions without treating a past event as policy."
+      },
+      {
+        "heading": "How quickly does each type age?",
+        "body": "Brain’s default shortlist score gives 75% weight to relevance, 10% to stored importance and 15% to recency. Recency follows exp(−age in days / time constant). After 90 days, an eligible task retains about 37% of its original recency contribution, a fact about 78%, and a curated rule about 98%. Only the recency contribution fades on that curve. Nightly retirement is a separate operation.",
+        "table": {
+          "columns": ["Stored memory type", "Recency time constant"],
+          "rows": [
+            ["Observability record", "7 days"],
+            ["Task result or to do", "90 days"],
+            ["Insight, reflection, meeting, meeting summary or tool performance", "180 days"],
+            ["Fact, inferred procedure, reference, project or project note", "365 days"],
+            ["Tool, configuration or person", "730 days"],
+            ["Curated rule, architecture or decision", "3,650 days"],
+            ["Other types", "365 days by default"]
+          ]
+        }
+      },
+      {
+        "heading": "Why I moved from Postgres to SQLite",
+        "body": "The earlier Docker setup ran Postgres with pgvector. On a single Windows workstation I wanted memory search to work without keeping a database server running. SQLite’s write ahead log lets readers continue while one writer records changes. The migration imported the old vectors, and sqlite-vec now searches them in the same file as the notes."
+      },
+      {
+        "heading": "Why the embedding model stays fixed",
+        "body": "An embedding represents a note as coordinates. A query and a stored note need coordinates from the same model for distance to mean anything. Brain uses OpenAI’s text-embedding-3-small with 1,536 dimensions. Changing models would require rebuilding the affected index and checking retrieval quality. Mixing old and new coordinates would make the rankings unreliable."
+      },
+      {
+        "heading": "Which indexing ideas did I defer?",
+        "body": "I considered a temporal knowledge graph to track relationships as they change. It would add a second database and another indexing process to operate. I also considered adding surrounding context to each excerpt before embedding it. I deferred that experiment so I could measure the effect of changes to extracted procedures separately. Both are design alternatives. Neither runs in the retrieval path described here."
+      },
+      {
+        "heading": "Recover the original wording",
+        "body": "Echo searches indexed conversation excerpts in separate tables. A match carries the session, message role and source line, so the reader can inspect the exchange. Echo also supports keyword search without a query embedding. It skips short turns and caps long excerpts, so a missing match leaves the original question open."
+      }
+    ],
+    "stack": ["SQLite", "FTS5 and BM25", "sqlite-vec", "Reciprocal rank fusion", "Maximal marginal relevance"],
+    "decision": "Keeping transcript excerpts out of the curated index prevents a long discussion from filling the result list when a later task needs a single decision."
+  },
+  {
+    "slug": "subject-rules",
+    "title": "How a task finds its instructions",
+    "summary": "A session starts with a small set of shared rules. The subject of the request determines which project guide, procedure or specialist profile the assistant opens next.",
+    "sections": [
+      {
+        "heading": "Load the common rules",
+        "body": "In the Codex setup, SessionStart reads the shared safety rules and communication guide and returns their text as additional context for the model. UserPromptSubmit adds a short digest with each new request so the writing guidance stays recent. Boot checks what actually arrived and reads missing files. I keep detailed procedures in their owning guide or memory record, so changing one procedure does not require editing every prompt."
+      },
+      {
+        "heading": "Follow a web animation request",
+        "body": "Consider “review this scroll animation.” The hooks have already supplied the shared rules. The agent interprets “scroll animation,” follows the web development guide to motion verification, and checks frames at repeatable times. For “review this Flutter screen,” the same verb leads to the mobile verification guide and a comparison against the approved reference. The agent chooses the procedure from the subject and requested evidence. A named workflow can take it directly to the guide."
+      },
+      {
+        "heading": "Retrieve remembered procedures",
+        "body": "When the task calls for a stored procedure, the agent describes its intent to the context_refresh tool. That tool searches Brain’s procedural tier and returns matches into the current session. The agent checks the result against the owning project guide. If the topic is ambiguous, it searches aliases in the indexes and asks which project the user means when the evidence still fits more than one."
+      }
+    ],
+    "stack": ["Markdown guides", "Session and prompt hooks", "Topic map", "Specialist profiles", "Procedural search"],
+    "decision": "One shared map keeps startup small. The tradeoff is an extra lookup before specialized work, and the quality of that lookup depends on maintaining the links to the owning guides."
+  },
+  {
+    "slug": "memory-lifecycle",
+    "title": "What survives a working session",
+    "summary": "A background worker reads eligible Claude and Codex sessions, extracts facts, results and procedures, and records how far it got. Curated notes and transcript excerpts have separate recovery paths.",
+    "sections": [
+      {
+        "heading": "Capture what someone can reuse",
+        "body": "Suppose a session fixes a report and explains how to reproduce the check. The extractor can record the repair as a task result and the check as a reusable procedure. It tags the extracted items with their source session. A procedure inferred from conversation stays eligible for revision and consolidation."
+      },
+      {
+        "heading": "Where the watcher resumes",
+        "body": "A watermark is a saved reading position for one session. SQLite tracks the last processed Claude message ID or Codex log line, a file fingerprint and the extraction status. If the fingerprint matches a completed or empty run, the watcher can skip extraction. If the log grows, it reads past the previous position. A total write failure retains the old position. A partial success can advance it while leaving some items unsaved."
+      },
+      {
+        "heading": "What runs each day?",
+        "body": "The hourly watcher waits for an eligible session to be idle for 30 minutes. The 11:55 p.m. backstop checks again without the idle requirement, using the same watermarks. At 3 a.m. workstation time, a separate consolidation job looks for nearly identical eligible notes, keeps one active record from each merged pair and rebuilds the keyword index. Curated rules, architecture records and decisions are protected from merging. Episodic tasks and to dos older than 90 days are marked inactive unless tagged pinned or canonical. Their stored rows remain available for inspection."
+      }
+    ],
+    "stack": ["Python", "JSONL session readers", "SQLite checkpoints", "Embeddings", "Scheduled maintenance"],
+    "decision": "Separate checkpoints let transcript indexing recover independently. A saved summary can guide the next session, while the indexed conversation provides another place to check the details."
+  }
+]

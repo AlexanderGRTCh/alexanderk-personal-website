@@ -121,6 +121,9 @@ html:has(article.ags) { overflow-x: clip; }
 .ags-gate-dot { background: #fbbf24; border-radius: 50%; height: .55rem; width: .55rem; }
 
 /* Section map */
+.ags-architecture-entry { margin: .9rem 0 0; }
+.ags a.ags-stage-link { color: #c7d6ff; }
+.ags .ags-review a { color: #c7d6ff; }
 .ags-map { margin: 2.2rem 0 0; }
 .ags-map-head { color: var(--muted); font-size: .9rem; line-height: 1.5; margin: 0 0 .9rem; }
 .ags-map ol { display: grid; gap: .6rem; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }

@@ -1,0 +1,61 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import NoteFigure from '../../../components/agentic/NoteFigure.astro';
+import { base, mapUrl, notes, noteUrl, stages } from '../../../data/agentic-notes';
+
+export function getStaticPaths() {
+  return notes.map((note) => ({ params: { note: note.slug }, props: { note } }));
+}
+const { note } = Astro.props;
+const stage = stages.find(s => s.links.some(([slug]) => slug === note.slug));
+const related = (stage?.links ?? []).filter(([slug]) => slug !== note.slug);
+const sectionId = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+---
+<Layout title={note.title + ' | Agentic System | Alexander Kemos'} description={note.summary}>
+  <article class="brief">
+    <nav aria-label="Case study navigation"><a href={base}>Agentic System</a><a href={mapUrl}>Architecture map</a></nav>
+    <header><p class="kicker">Agentic System · Engineering notes</p><h1>{note.title}</h1><p class="intro">{note.summary}</p></header>
+    <NoteFigure slug={note.slug} />
+    <aside><h2>Design decision</h2><p>{note.decision}</p></aside>
+    <div class="stack"><h2>Technology</h2><ul>{note.stack.map((item)=><li>{item}</li>)}</ul></div>
+    {note.sections.length >= 5 && <nav class="contents" aria-label="Sections in this note">{note.sections.map(section => <a href={'#' + sectionId(section.heading)}>{section.heading}</a>)}</nav>}
+    {note.sections.map(section => (
+      <section id={sectionId(section.heading)}>
+        <h2>{section.heading}</h2>
+        <p>{section.body}</p>
+        {section.table && (
+          <table aria-label={section.heading}>
+            <thead><tr>{section.table.columns.map(label => <th scope="col">{label}</th>)}</tr></thead>
+            <tbody>{section.table.rows.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody>
+          </table>
+        )}
+      </section>
+    ))}
+    <footer><a href={mapUrl}>Return to the architecture map</a>{related.map(([slug,label])=><a href={noteUrl(slug)}>{label}</a>)}</footer>
+  </article>
+</Layout>
+<style>
+  .brief{max-width:48rem;margin:0 auto;color:#26364a;line-height:1.65}
+  nav,footer,.stack,.stack ul{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.15rem}
+  a{color:#4842ad;text-decoration:underline;text-underline-offset:.2em;font-size:.92rem}
+  a:focus-visible{outline:3px solid #887af0;outline-offset:3px}
+  header{margin:2.1rem 0 1.4rem}
+  .kicker{font-size:.78rem;letter-spacing:.07em;font-weight:700;color:#6159af}
+  h1{font-size:clamp(2.15rem,5.7vw,3.65rem);line-height:1.07;letter-spacing:-.045em;color:#15213a;font-weight:680;margin:.7rem 0 .9rem}
+  .intro{font-size:1.16rem;max-width:60ch}
+  aside{border-left:3px solid #9683cc;background:#f0eef6;color:#283349;padding:1rem 1.2rem}
+  aside h2,.stack h2{font-size:.8rem;font-weight:700;letter-spacing:.04em}
+  aside h2{color:#4c4177;margin-bottom:.4rem}
+  .contents{border-top:1px solid #c2ccda;padding:1rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.5rem 1.2rem}
+  .stack{margin:1rem 0 1.4rem}
+  .stack ul{gap:.35rem;list-style:none;padding:0}
+  .stack li{font-size:.82rem;padding:.18rem .6rem;border:1px solid #bac7d8;border-radius:.4rem}
+  section,footer{border-top:1px solid #c2ccda;padding:1.15rem 0;scroll-margin-top:6rem}
+  section h2{font-size:1.3rem;line-height:1.3;font-weight:650;margin:0 0 .55rem}
+  section p{max-width:70ch}
+  table{width:100%;margin-top:1rem;border-collapse:collapse;font-size:.93rem}
+  th,td{text-align:left;vertical-align:top;padding:.5rem .65rem;border-bottom:1px solid #a4b2c3}
+  thead{background:#152841;color:#f3f7ff}
+  tbody th{font-weight:500}
+  @media(prefers-color-scheme:dark){.brief,h1{color:#e1e9f6}a,.kicker{color:#b7b2ff}}
+</style>

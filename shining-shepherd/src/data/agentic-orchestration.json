@@ -1,0 +1,81 @@
+[
+  {
+    "slug": "agent-team",
+    "title": "How Claude and Codex share a workspace",
+    "summary": "I wanted to change the model leading a project and still find the decision that shaped yesterday’s work.",
+    "sections": [
+      {
+        "heading": "What moves with the project",
+        "body": "Claude and Codex each open the same project map, operating rules and memory search. A short project handoff records where work stopped and how to check it. The next lead can read that record even when the previous conversation belongs to another provider."
+      },
+      {
+        "heading": "What the adapter translates",
+        "body": "A PowerShell launcher selects the lead for a command line session. Python adapters handle differences in model names, reasoning settings and structured replies. For example, when a workflow asks for a Claude model by name, the Codex adapter resolves a suitable model from its own catalog and uses a JSON schema for the reply."
+      },
+      {
+        "heading": "When an update disconnects the tools",
+        "body": "A Codex update once removed the shared tool connection from the launcher’s configuration. Now the launcher checks it on startup, backs up the configuration before repair and restores missing managed settings while preserving user preferences. After a CLI version change it also verifies that the shared rules file exists and that Codex lists the tool connection. A failed check stops the launch with a visible error."
+      },
+      {
+        "heading": "Where the shared workspace runs",
+        "body": "I moved daily operation from the earlier Docker gateway to a Windows workstation. Both leads can use the existing project files, scheduled jobs and GPU tools there. Switching model providers is supported in that environment. Moving the host itself would also require reproducing and testing those services."
+      },
+      {
+        "heading": "How I qualify an API specialist",
+        "body": "A project can also call a provider for one stage. In September 2026 I used a Greek transcript sample to compare outputs. Gemini Flash was validated for cleanup and translation, and Gemini was also tested for judging and repair. A Kimi call to Moonshot AI completed but omitted the required segments field. Acceptance depends on the returned data passing the stage’s checks. The routine cross review loop uses Claude and Codex."
+      },
+      {
+        "heading": "Why I retired the control panel",
+        "body": "I built Ktisis Cockpit to operate my Windows sessions from a browser or phone. Multiple devices could watch a session, but only one could type at a time. As the providers’ own apps improved, I retired Cockpit from daily use. The shared project files and adapters still serve either lead."
+      }
+    ],
+    "stack": ["PowerShell", "Python", "Claude Code", "Codex CLI", "Model Context Protocol"],
+    "decision": "I keep durable project context outside the chat. Each provider can change its interface while another lead can still find the last decision and its evidence."
+  },
+  {
+    "slug": "review-and-release",
+    "title": "When a second reviewer earns a round",
+    "summary": "A review of my own tooling caught a test writing to the real state file. The two reviewers could flag the mistake. I still had to decide what to ship.",
+    "sections": [
+      {
+        "heading": "Give both reviewers the same work",
+        "body": "Claude and Codex each read the same artifact and return a location, claim, severity and proposed fix. Python groups similar claims within the same file. If the two reviewers disagree about severity, the report keeps both votes, flags the split and uses the lower rating."
+      },
+      {
+        "heading": "Recognize repetition",
+        "body": "The review tracks where high or critical architectural findings appear. Routine reviews can end after one round without a new problem location. Architecture and release reviews look for two such rounds, with a four round maximum. When the question is a choice between designs, a separate loop tracks agreement on a proposal and retains objections."
+      },
+      {
+        "heading": "What a real review caught",
+        "body": "On June 18, 2026, a three round review found that the review hook’s own test changed the state used by real runs. I redirected the test to a temporary directory. The equal budget comparison with a single reviewer is still open."
+      },
+      {
+        "heading": "Who authorizes release",
+        "body": "I explicitly authorize a push, deployment or publication. In the dedicated Codex command line setup, the release hook checks for a short lived allowance for the exact command and consumes it once. A reviewer’s verdict supplies evidence for my decision."
+      }
+    ],
+    "stack": ["Python", "JSON Schema", "Claude Code", "Codex CLI"],
+    "decision": "I give the review a stopping rule and preserve disagreements. A limit on rounds controls how long I spend investigating a design. Release authority stays with me."
+  },
+  {
+    "slug": "worker-supervision",
+    "title": "Giving Qwen a bounded coding task",
+    "summary": "When Codex delegates a code question or edit to Qwen, I want to see whether the worker is making progress and what evidence it brings back.",
+    "sections": [
+      {
+        "heading": "Set the scope before launch",
+        "body": "The optional Qwen worker receives one task and a working directory. Its default audit mode excludes shell, write and edit tools. Edit mode is a deliberate choice. Codex inspects the resulting diff and runs validation before accepting the work."
+      },
+      {
+        "heading": "Put numbers on the budget",
+        "body": "The launcher sets defaults of 30 turns, 50 tool calls and ten minutes. I can give a specific task more time. The worker runs with its own temporary settings directory so a personal chat history or configuration need not follow it into the task."
+      },
+      {
+        "heading": "Find out where a run stopped",
+        "body": "The supervisor reads a stream of events. It records the tool name and a relative file path when available, and emits a heartbeat every minute by default. A timeout leaves a progress record without copying the source text or prompt into that log. The final answer returns separately to the lead."
+      }
+    ],
+    "stack": ["Python", "Qwen Code", "Codex CLI", "Streaming JSON"],
+    "decision": "A heartbeat tells me the process is alive. The diff and validation tell me whether the edit worked. I keep both because they answer different questions."
+  }
+]

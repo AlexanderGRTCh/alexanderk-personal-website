@@ -8,7 +8,7 @@ featured: true
 order: 4
 publishedAt: "2026-06-15"
 firstCoveredAt: "2026-02-25"
-updatedAt: "2026-11-25"
+updatedAt: "2026-11-30"
 readTime: "5 minute technical case study"
 status: "In daily use · architecture case study"
 role: "Memory architecture, retrieval implementation, consolidation, and operating workflow."
@@ -86,7 +86,7 @@ The query is converted into a 1,536 dimension embedding with OpenAI text embeddi
 
 ### 2. Run two retrievers
 
-sqlite vec performs exact cosine nearest neighbor search. FTS5 with BM25 performs lexical search. Each returns up to 30 unconsolidated candidates, optionally filtered by memory tier.
+The sqlite-vec index uses exact nearest neighbor search with its default Euclidean distance (L2). FTS5 ranks keyword matches with BM25. Both paths return up to 30 active candidates by default and support a memory tier filter.
 
 The vector search is exact rather than approximate. That keeps the implementation simple and predictable at the current scale, while creating a clear future boundary if the corpus outgrows brute force lookup.
 
@@ -94,7 +94,7 @@ The vector search is exact rather than approximate. That keeps the implementatio
 
 Reciprocal rank fusion combines the two ordered lists with a denominator constant of 60. The fused scores are normalized before later stages.
 
-Rank fusion is useful because BM25 and cosine distance do not share a meaningful score scale. The system combines their positions rather than pretending that the raw numbers are directly comparable.
+BM25 scores and vector distances use different scales. Rank fusion combines each result’s position in the two lists.
 
 ### 4. Apply a small query hint
 
@@ -112,7 +112,7 @@ The current weights are 0.75 for fused relevance, 0.10 for stored importance, an
 
 Rules, architecture, and decisions use 3,650 day constants. Tools, configuration, and people use 730. General facts use 365. Insights use 180. Tasks use 90. Observability records use 7.
 
-The implementation names these values as half lives, but the formula does not include the factor required for a mathematical half life. I describe them as decay constants on this page because that matches the actual calculation.
+After one time constant, about 37% of the original freshness contribution remains. [Compare a task, a fact and a curated rule at different ages](/projects/agentic-system/memory-retrieval/).
 
 ### 7. Optionally rerank
 
@@ -134,7 +134,7 @@ That boundary lets automated extraction operate without contaminating deliberate
 
 ## How memory enters the system
 
-An hourly watcher scans completed sessions after a 30 minute idle gate. It extracts durable facts, decisions, tasks, and procedures instead of storing every sentence as a memory. A daily backstop processes sessions missed by the normal watcher.
+An hourly watcher reads eligible sessions after 30 minutes of inactivity. It saves facts, results and inferred procedures as distinct record types. A daily backstop revisits eligible sessions without the idle requirement. [Follow the daily schedule](/projects/agentic-system/memory-lifecycle/#what-runs-each-day).
 
 Watermarks record how far each session has been read. Tail resume behavior continues from the last processed position. SQLite write ahead logging supports concurrent readers and safer recovery.
 
@@ -142,7 +142,7 @@ The raw transcript path is different. Meaningful messages are chunked, embedded,
 
 ## Consolidation, retirement, and self maintenance
 
-A nightly consolidation task compares compatible memory types. Similar records at or above a cosine threshold of 0.93 can merge into a stronger survivor. Rules, architecture, and decisions remain frozen from this automated merge path.
+A nightly consolidation task looks for eligible records within an L2 distance of 0.07. It can merge a close pair and keep one active record. Curated rules, architecture and decisions remain protected from automated merging.
 
 The survivor keeps the higher importance record, receives the merged statement and embedding, and can gain confidence when a learned procedure repeats. The retired row is marked consolidated and removed from vector matching. FTS5 is rebuilt as a consistency backstop.
 

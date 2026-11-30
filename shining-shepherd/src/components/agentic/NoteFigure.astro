@@ -1,0 +1,85 @@
+---
+interface Props { slug: string }
+const { slug } = Astro.props;
+const views: Record<string, { heading: string; rows: string[][] }> = {
+  'subject-rules': { heading: 'What the agent reads, and when', rows: [
+    ['At startup', 'Shared rules', 'Safety and communication instructions enter the session.'],
+    ['Each request', 'Short reminder', 'The prompt hook brings the writing guidance back into view.'],
+    ['For this task', 'Subject guide', 'An animation request calls for frame checks. A Flutter screen calls for a visual comparison.']
+  ] },
+  'memory-lifecycle': { heading: 'A day in the memory system', rows: [
+    ['Hourly', 'Read new work', 'Process eligible sessions after 30 minutes of inactivity.'],
+    ['11:55 p.m.', 'Catch up', 'Check the same bookmarks again, including active sessions.'],
+    ['3:00 a.m.', 'Consolidate', 'Merge eligible duplicates and retire eligible old tasks.']
+  ] },
+  'runtime-recovery': { heading: 'Three questions after an interrupted run', rows: [
+    ['Did it run?', 'Heartbeat', 'See the last successful check and the last time it produced work.'],
+    ['How far did it get?', 'Watermark', 'Resume from a saved message ID or line in this conversation.'],
+    ['What is pending?', 'Echo retry record', 'Finish indexing the transcript even if its memories are already saved.']
+  ] }
+};
+const view = views[slug];
+const types = [
+  { label: 'Task result', days: 90 },
+  { label: 'Fact', days: 365 },
+  { label: 'Curated rule', days: 3650 }
+];
+---
+{slug === 'memory-retrieval' ? (
+  <figure class="exhibit decay">
+    <figcaption>How fast does a memory lose freshness?</figcaption>
+    <p class="guide">Share of its original recency contribution remaining after <strong data-days>90 days</strong>.</p>
+    <div class="bars">{types.map(type => {
+      const value = Math.round(100 * Math.exp(-90 / type.days));
+      return <div class="row" data-constant={type.days}><span>{type.label}</span><i class="track" aria-hidden="true"><i class="fill" style={`width:${value}%`}></i></i><b>{value}%</b></div>;
+    })}</div>
+    <fieldset hidden><legend>Age of memory</legend>{[7,30,90,365].map(age => <label><input name="memory-age" type="radio" value={age} checked={age === 90}/><span>{age} days</span></label>)}</fieldset>
+    <span class="sr" role="status"></span>
+    <p class="caption">Freshness contributes 15% of the default score. Relevance and importance account for the rest.</p>
+  </figure>
+) : view && (
+  <figure class="exhibit passage">
+    <figcaption>{view.heading}</figcaption>
+    <ol>{view.rows.map(([when,title,body]) => <li><span class="when">{when}</span><strong>{title}</strong><span>{body}</span></li>)}</ol>
+    {slug === 'memory-lifecycle' && <p class="caption">Schedule shown in workstation time.</p>}
+  </figure>
+)}
+<script>
+  const figure = document.querySelector<HTMLElement>('.decay');
+  if (figure) {
+    const controls = figure.querySelector('fieldset')!;
+    controls.hidden = false;
+    controls.addEventListener('change', event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement)) return;
+      const days = Number(input.value);
+      figure.querySelector('[data-days]')!.textContent = days + ' days';
+      const values: string[] = [];
+      for (const row of figure.querySelectorAll<HTMLElement>('[data-constant]')) {
+        const percent = Math.round(100 * Math.exp(-days / Number(row.dataset.constant))) + '%';
+        row.querySelector<HTMLElement>('.fill')!.style.width = percent;
+        row.querySelector('b')!.textContent = percent;
+        values.push(row.querySelector('span')!.textContent + ' ' + percent);
+      }
+      figure.querySelector('[role=status]')!.textContent = days + ' days. ' + values.join(', ');
+    });
+  }
+</script>
+<style>
+  .exhibit{background:#162a42;color:#f2f6fa;border-radius:1rem;padding:clamp(1.15rem,3vw,1.75rem);margin:1.45rem 0;line-height:1.5}
+  figcaption{font-weight:680;font-size:clamp(1.2rem,3vw,1.5rem);letter-spacing:-.02em}
+  .guide,.caption{color:#d0ddec;font-size:.91rem}.guide{margin:.35rem 0 1.2rem}.caption{margin:1rem 0 0;font-size:.83rem}
+  .row{display:grid;grid-template-columns:6.2rem 1fr 3rem;gap:.75rem;align-items:center;margin:.55rem 0}
+  .row b{text-align:right;font-variant-numeric:tabular-nums;color:#aceddc}
+  .track,.fill{display:block;height:.7rem;border-radius:.25rem}.track{background:#34495e}.fill{background:#91dec9}
+  fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;border:0;margin:1.25rem 0 0;padding:0}
+  fieldset[hidden]{display:none}legend{color:#cbd7ea;font-size:.78rem;margin-bottom:.4rem}
+  label{cursor:pointer;position:relative}label span{display:block;padding:.36rem .65rem;border:1px solid #798a9b;border-radius:.4rem;font-size:.87rem}
+  input,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  input:checked+span{background:#a9ead7;color:#122e37;border-color:#a9ead7}input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+  ol{padding:0;margin:1.3rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none}
+  li{border-top:2px solid #759091;padding:.85rem .9rem 0 0;position:relative}
+  li:before{content:'';position:absolute;background:#95dfca;border-radius:50%;width:.55rem;height:.55rem;left:0;top:-.34rem}
+  li:last-child{border-color:transparent}.when{color:#a5e7d4;font-size:.86rem;font-weight:650}li strong{display:block;margin:.3rem 0;font-size:1.11rem}li span:last-child{font-size:.93rem;color:#d0ddec}
+  @media(max-width:570px){.row{grid-template-columns:5.3rem 1fr 2.6rem;gap:.5rem}ol{grid-template-columns:1fr}li{border-top:0;border-left:2px solid #759091;padding:0 0 1rem 1rem}li:last-child{padding-bottom:0}li:before{left:-.34rem;top:.4rem}li strong{margin:.1rem 0}}
+</style>
