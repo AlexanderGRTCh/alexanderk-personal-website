@@ -1,0 +1,35 @@
+<div class="companion-screens">
+  <figure>
+    <img src="/assets/pip-feeding.webp" width="648" height="1152" loading="lazy" alt="Pip at level two after feeding, with zero portions left in the bowl." />
+    <figcaption><strong>Reward state after feeding</strong>The room shows the new growth stage and the food remaining.</figcaption>
+  </figure>
+  <figure>
+    <img src="/assets/pip-chat.webp" width="648" height="1152" loading="lazy" alt="A reader asks Pip for help reading one page tonight. Pip replies using the reader’s goal history." />
+    <figcaption><strong>Goal context in a reply</strong>An example conversation in the production chat interface, using fictional reading history.</figcaption>
+  </figure>
+</div>
+
+<style is:inline>
+  .companion-screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 4vw, 2.5rem);
+    max-width: 40rem;
+    margin: 2rem auto;
+  }
+  .companion-screens figure { margin: 0; }
+  .companion-screens img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: 1px solid #81879066;
+    border-radius: .8rem;
+  }
+  .companion-screens figcaption { margin: .8rem 0 0; font-size: .9rem; line-height: 1.5; }
+  .companion-screens strong { display: block; font-size: 1rem; }
+  @media (max-width: 560px) {
+    .companion-screens { max-width: 20rem; grid-template-columns: 1fr; gap: 1.75rem; }
+  }
+</style>
+

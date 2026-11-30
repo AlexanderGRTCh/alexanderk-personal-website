@@ -1,13 +1,13 @@
 ---
 title: "StreakUp Habit Tracker"
-description: "A shipped Flutter product with offline state, typed habit logic, subscriptions, ads, notifications, analytics, localization, and release engineering for iOS and Android."
+description: "A Flutter habit tracker for iOS and Android where completed goals feed a virtual pet. Adults 18+ can use optional AI chat to plan their next step."
 thumbnail: "/assets/streakup-product-cover.svg"
 thumbnailAlt: "StreakUp home and calendar screens beside the product name and app icon."
 tags: ["Flutter", "Dart", "Riverpod", "Hive", "RevenueCat", "AdMob", "iOS", "Android"]
 demoUrl: "https://alexandergrtch.github.io/StreakUp/"
 publishedAt: "2026-04-15"
 firstCoveredAt: "2026-02-28"
-updatedAt: "2026-11-25"
+updatedAt: "2026-11-30"
 readTime: "5 minute technical case study"
 status: "Shipped · active release work"
 role: "Product strategy, interaction design, Flutter engineering, monetization, testing, and store delivery."
@@ -20,6 +20,7 @@ clientLinks:
     url: "https://apps.apple.com/us/app/streakup-habit-tracker-goals/id6760596379"
 ---
 
+import CompanionScreens from '../../components/CompanionScreens.astro';
 import ProductArchitecture from '../../components/ProductArchitecture.astro';
 
 ## A complete product, not a feature demo
@@ -48,6 +49,18 @@ The central action is a check in, but the result is more than a Boolean value. T
 A typed check in result carries those facts to the presentation layer. An emotion mapper selects among relief, momentum, gentle pressure, gratitude, resilience, and shield activation. Priority rules ensure that one event produces one coherent response. A milestone can outrank an ordinary celebration. A comeback can receive a different response from a routine day.
 
 This separation matters because the behavior can be tested without rendering the interface. The widgets animate a decision the domain already made instead of rebuilding business rules inside visual code.
+
+## How a check-in becomes pet growth
+
+A completed goal earns food. Feeding is a separate action that consumes one portion and awards experience. In the captured test run, Pip started with 180 XP. Checking off a walk earned one portion. Feeding it to Pip added 20 XP, advanced the pet to level two, and changed the artwork in the companion room.
+
+<CompanionScreens />
+
+### Consent and recovery in AI chat
+
+Adults 18+ can choose to share the displayed goals and progress with their pet in optional AI chat. In the example above, the reader asks for help with one page tonight. Pip uses the recorded reading history to suggest where to start. Users can inspect and delete saved chat memories in the app.
+
+A lost response creates a delivery problem. Resending the message could trigger a second model request. The chat client can recover a reply without submitting the same message twice.
 
 ## Designing for real interruptions
 
@@ -118,7 +131,7 @@ Golden tests capture important interface states including milestones, paywalls, 
 
 The source contains 35 localization catalogs, including right to left languages and several regional variants. Generated localization classes give the interface typed access to translated strings.
 
-Android and iOS share the Flutter application while retaining platform specific notification, purchase, privacy, tracking, signing, and store requirements. The current source version is 1.0.12 build 33.
+Android and iOS share the Flutter application while retaining platform specific notification, purchase, privacy, tracking, signing, and store requirements. The September source inventory covered version 1.0.12 build 33.
 
 Release engineering includes signed Android bundles, iOS builds, store metadata, privacy declarations, dependency compatibility, and diagnostics. Shipping on both stores is part of the engineering proof because the product had to cross the platform boundaries that a local demo never encounters.
 
