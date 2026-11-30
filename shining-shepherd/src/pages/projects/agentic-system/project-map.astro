@@ -1,0 +1,58 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+
+const overview = '/projects/agentic-system/#context';
+const title = 'How I redesigned the project map';
+---
+<Layout title={title + ' | Alexander Kemos'} description="How a smaller starting map routes an agent to project knowledge, and how I checked what it could still find.">
+  <article class="walk">
+    <a href={overview}>Back to the context chart</a>
+    <header>
+      <p class="kicker">Agentic System · Engineering notes</p>
+      <h1>{title}</h1>
+      <p class="intro">My original map gave every agent directions to every project. The replacement gives it enough information to choose where to look next.</p>
+    </header>
+    <section>
+      <h2>What loads when a session starts?</h2>
+      <p>The old map cost 8,316 tokens before the agent knew its task. I moved the detail into eight topic indexes and kept a 773 token root map. Reading the root and every index now costs <strong>9,419 tokens</strong>. The saving comes from opening only the routes a request needs.</p>
+      <ol class="route" aria-label="How the agent navigates">
+        <li><strong>Root map</strong><span>Choose the relevant subject.</span></li>
+        <li><strong>Topic index</strong><span>Find the project or procedure.</span></li>
+        <li><strong>Project record</strong><span>Read the current instructions or evidence.</span></li>
+      </ol>
+      <p>With shared session rules already loaded, the default startup text fell from 13,821 to 2,614 tokens. Those counts describe text supplied to the model. Billing and response time were outside this measurement.</p>
+    </section>
+    <section>
+      <h2>Where does a real request go?</h2>
+      <p>When I asked for an earlier conversation about my website, the tools index identified Echo as the transcript search tool. The agent searched for the domain name, recovered the original exchange, then compared the draft with the published page. The map supplied directions. Echo supplied the conversation. The comparison established which changes still needed publishing.</p>
+      <p>For a saved rule or decision, the agent can query curated memory instead. <a href="/projects/hippocampus/">How Hippocampus retrieves and ranks memories</a></p>
+    </section>
+    <section>
+      <h2>How did I check the smaller map?</h2>
+      <p>On September 7, 2026, fresh agent sessions worked through the same 16 requests. The check compared returned locations with expected paths and verified that the files existed. One request named an unknown project. Acknowledging the gap was the correct answer.</p>
+      <p>The old map passed all 16. The smaller map passed 15 on its first run: it missed the exact launcher filename. I added a direct pointer and clarified the route to transcript search. A targeted recheck brought the total to 16 correct outcomes. That last step rechecked the affected cases; a fresh set of unseen questions would test generalization.</p>
+    </section>
+    <section>
+      <h2>Which parts happen automatically?</h2>
+      <p>A startup hook supplies shared rules. The agent then chooses a route or searches stored procedures for the task at hand. A separate release hook checks recognized shipping commands before execution. Reading the right instructions helps an agent prepare a change. Authorization to publish it comes from me.</p>
+    </section>
+    <footer><a href={overview}>Return to the context chart</a></footer>
+  </article>
+</Layout>
+<style>
+  .walk { max-width: 48rem; margin: 0 auto; color: #26334b; font-size: 1.04rem; line-height: 1.7; }
+  .walk a { color: #4842ad; text-decoration: underline; text-underline-offset: .2em; }
+  header { margin: 2.5rem 0 2rem; }
+  .kicker { color: #6159af; font-size: .8rem; font-weight: 700; letter-spacing: .07em; }
+  h1 { font-size: clamp(2.2rem,6vw,3.6rem); line-height: 1.05; letter-spacing: -.045em; color: #15213a; margin: .6rem 0 1rem; }
+  .intro { font-size: 1.2rem; }
+  section { padding: 1.5rem 0; border-top: 1px solid #b9c5d9; }
+  h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.25; margin: 0 0 .8rem; }
+  p + p { margin-top: .9rem; }
+  .route { display: grid; grid-template-columns: repeat(3,1fr); padding: 1.25rem; gap: 1rem; margin: 1.3rem 0; background: #14253b; color: #f4f7ff; border-radius: .8rem; }
+  .route li span { display: block; color: #ccd9e9; font-size: .92rem; }
+  .route strong { color: #9ae4d2; }
+  footer { padding: 1rem 0 2rem; }
+  @media(max-width:600px){ .route { grid-template-columns: 1fr; } }
+  @media(prefers-color-scheme:dark){ .walk,h1 {color:#e1e9f6;} .walk a,.kicker {color:#b7b2ff;} }
+</style>
