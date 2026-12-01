@@ -2,7 +2,7 @@
 import Layout from './Layout.astro';
 import MemoryFieldGuide from '../components/MemoryFieldGuide.astro';
 const { project } = Astro.props;
-const { Content } = await project.render();
+const Content = Astro.slots.has('default') ? null : (await project.render()).Content;
 const data = project.data;
 const firstCovered = data.firstCoveredAt ?? data.publishedAt;
 const dateLabel = (value: string) => new Intl.DateTimeFormat('en-CA', {
@@ -24,10 +24,10 @@ const demo = data.demoUrl && data.demoUrl !== '/no-demo' ? data.demoUrl : null;
       </div>
       {data.role && <p class="case-role"><strong>My role</strong> {data.role}</p>}
     </header>
-    <figure class="case-cover">
+    {Astro.slots.has('cover') ? <slot name="cover" /> : <figure class="case-cover">
       <img src={data.thumbnail} alt={data.thumbnailAlt || data.title} width="1200" height="640" decoding="async" />
-    </figure>
-    <div class="prose case-body"><Content />{project.slug === 'hippocampus' && <MemoryFieldGuide />}</div>
+    </figure>}
+    <div class="prose case-body">{Content ? <Content /> : <slot />}{project.slug === 'hippocampus' && <MemoryFieldGuide />}</div>
     <footer class="case-footer">
       <div class="case-links">
         {demo && <a href={demo} class="btn-secondary" target="_blank" rel="noopener">Explore the project</a>}

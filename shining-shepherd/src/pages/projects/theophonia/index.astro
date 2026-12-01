@@ -1,0 +1,47 @@
+---
+import { getEntry } from 'astro:content';
+import Article from '../../../content/projects/theophonia.mdx';
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import TheophoniaJourney from '../../../components/TheophoniaJourney.astro';
+
+const project = await getEntry('projects', 'theophonia');
+---
+<ProjectLayout project={project}>
+  <TheophoniaJourney slot="cover" />
+  <div class="reading"><Article /></div>
+</ProjectLayout>
+
+<style>
+  .reading > :global(p),
+  .reading > :global(ul) {
+    max-width: 68ch;
+    margin: .75rem 0 1.1rem;
+    line-height: 1.7;
+  }
+  .reading > :global(h2) {
+    max-width: 34ch;
+    margin: 2.7rem 0 .8rem;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .reading > :global(h3) {
+    margin: 1.55rem 0 .35rem;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    font-weight: 650;
+  }
+  .reading > :global(h3 + p) { margin-top: .35rem; }
+  .reading > :global(ul) { padding-left: 1.3rem; list-style: disc; }
+  .reading > :global(ul li + li) { margin-top: .55rem; }
+  .reading > :global(ul li::marker) { color: #45736d; }
+  .reading :global(.repair-routes) { display:grid; grid-template-columns:1fr 1.45fr; gap:1.5rem; margin:1.1rem 0 1.7rem; }
+  .reading :global(.repair-routes > div) { border-top:2px solid #59877e; padding-top:.65rem; }
+  .reading :global(.repair-routes dt) { font-weight:650; line-height:1.4; }
+  .reading :global(.repair-routes dd) { margin:.25rem 0 0; font-size:.98rem; line-height:1.6; }
+  @media (prefers-color-scheme: dark) { .reading > :global(ul li::marker) { color: #8bc9b9; } }
+  @media (max-width: 600px) {
+    .reading :global(.repair-routes) { grid-template-columns:1fr; gap:.85rem; }
+    .reading > :global(h2) { margin-top: 2.1rem; }
+    .reading > :global(h3) { margin-top: 1.2rem; }
+  }
+</style>

@@ -1,36 +1,27 @@
 ---
 title: "Theophonia"
-description: "Repairs Greek speech recognition errors with source audio and reference evidence, translates to English, and holds uncertain work behind explicit quality gates."
+description: "How we recover the words in Greek recordings, translate their meaning, and check what English listeners actually hear."
 thumbnail: "/assets/theophonia-cover.svg"
 thumbnailAlt: "Theophonia architecture from Greek audio through transcription, retrieval, translation, review, and controlled release."
 tags: ["Speech AI", "Translation", "Python"]
 featured: true
 order: 1
 publishedAt: "2026-09-14"
-updatedAt: "2026-11-25"
-readTime: "5 minute technical case study"
+updatedAt: "2026-12-01"
+readTime: "9 minute technical case study"
 status: "Working pipeline · active development"
 role: "Pipeline architecture, implementation, retrieval, quality gates, and operation."
 ---
 
 import LectureFlow from '../../components/LectureFlow.astro';
+import TheophoniaTerm from '../../components/TheophoniaTerm.astro';
+import TheophoniaEvidence from '../../components/TheophoniaEvidence.astro';
 
 ## Recover the words before trusting the translation
 
-A Greek lecturer quotes an old text or uses an unfamiliar name. Speech recognition substitutes a plausible word, drops part of a sentence, or repeats a phrase. A translation model can turn that damaged transcript into fluent English, hiding the original mistake.
+Theophonia works with an archive of **2,000 Greek lectures**. A lecturer quotes an old text or uses an unfamiliar name. Speech recognition substitutes a plausible word, drops part of a sentence, or repeats a phrase. A translation model can turn that damaged transcript into fluent English, hiding the original mistake.
 
-I built Theophonia to recover those failures and make the result inspectable. It maps speech independently, corrects recognition errors with reference evidence, and returns to the exact audio window when the source needs another decode. Greek and English then face a bilingual review with a defined repair path.
-
-The engineering is in the gates around that work. Each handoff checks its inputs, each failure has a bounded response, and every accepted change keeps its connection to the recording. A successful model call alone cannot authorize release.
-
-<div class="case-metrics">
-  <div class="case-metric"><strong>708</strong><span>lecture manifests inspected</span></div>
-  <div class="case-metric"><strong>706</strong><span>transcription and translation stages complete</span></div>
-  <div class="case-metric"><strong>369</strong><span>full review stages complete</span></div>
-  <div class="case-metric"><strong>3</strong><span>passages changed in a traceable targeted repair</span></div>
-</div>
-
-**Evidence checked September 14, 2026.** These are recorded stage totals in the local archive. Completion counts do not certify publication or transcription accuracy.
+I built Theophonia so we can trace an English passage back to the moment it was spoken. Speech recognition maps the Greek, a specialist editor checks possible mishearings, and a bilingual reviewer compares the translation with the corrected source. We check the [finished narration](#checking-what-listeners-hear) against the approved English as well.
 
 ## How a lecture earns readiness
 
@@ -40,50 +31,119 @@ Models interpret language. Deterministic code checks structure, evidence identit
 
 ## How misunderstood speech becomes a supported correction
 
-Recovery starts before language polish. One Silero voice activity detection pass creates an independent map of speech in the canonical recording. Whisper large v3 transcribes bounded groups of those windows. Coverage accounting requires an explicit outcome for every detected window, including an evidenced decision that no valid speech was recovered. Incomplete windows receive capped recovery attempts against the same map.
+### Map the speech first
 
-This exposes speech that could otherwise disappear silently. It also keeps a failed region from forcing another hour of successful transcription to run again. Source timestamps survive recovery, so recovered words return to their correct position.
+Silero marks where speech occurs in the original recording. Whisper large-v3 then transcribes those windows in groups.
 
-For misunderstood words, a topic primer supplies lecture context and an indexed reference layer supplies candidate readings. The collections contain **36,437 scripture and liturgy anchors** and **7,458 patristic anchors**. Greek character trigrams allow approximate matching despite spelling, accent, and spacing differences. Distinctive words help separate a likely source from a merely familiar phrase.
+Every window needs an outcome. If the decoder recovers no speech, it must record the evidence. Incomplete windows get a limited number of retries against the same map.
 
-The post editor has a concrete limit on how far it may rewrite a segment. Its normal edit distance cap is **25%**. A larger correction, capped at **50%**, requires all three retrieval checks: sufficient phrase overlap, distinctive word agreement, and a match among the highest ranked retrieved anchors. Malformed or excessive edits are rejected; the raw Greek remains available and the fallback is recorded.
+Before decoding, Whisper gets a short prompt of theological terms ranked by priority. A later pass catches phrases where the recognizer got stuck in a loop. Liturgical repetition has its own rules, so a prayer such as “Lord, have mercy” can repeat as spoken. Every recovered word keeps its source timing.
 
-Those checks constrain a proposed correction. They cannot prove what was spoken. The system therefore preserves the raw transcript, corrected Greek, timing, and decoder evidence for later source risk assessment. The review model reads that evidence; direct audio recovery happens through the speech decoder, with listening adjudication available to the operator.
+### Correct only with evidence
+
+A topic primer tells the editor what the lecture is about. To check a possible quotation, it can search **36,437 Scripture and liturgy passages** and **7,458 passages from the Church Fathers**. Searching overlapping groups of three Greek characters helps find a match despite differences in spelling, accents, or spacing. Distinctive words separate a likely source from a merely familiar phrase.
+
+The editor reads the neighboring speech and looks up short segments one at a time. After “the Lord says,” a strong match can support a correction inside the quotation. The introduction and the lecturer’s commentary stay as spoken. A weak echo stays a hint.
+
+### Edit bounds
+
+- **25% edit distance** is the normal limit.
+- **Above 25%, up to 50%,** a correction also requires phrase overlap, agreement on distinctive words and a match among the highest ranked references.
+
+If a proposed edit fails those checks, the raw Greek survives for review.
 
 ## Translation and review check different failure modes
 
-Translation receives stable Greek passages, lecture context, and glossary guidance. Structural checks catch missing, duplicated, reordered, or stale passage identities. Failed translations receive up to three isolated retries. Successful passages remain reusable while unresolved text stays visible in a failure ledger and prevents translation readiness.
+After Greek editing, the system builds a fresh lecture summary for translation. The translator can read the surrounding paragraphs to resolve a pronoun or follow an argument. It returns English only for the assigned passages, with their original IDs.
 
-Bilingual review then examines every Greek and English passage together. It checks meaning, terminology, omissions, additions, names, numbers, and unsupported readings. Retrieved references remain evidence bound to that revision. They do not become a second transcript.
+The translator can reorder Greek syntax so a sentence sounds natural aloud. Names, citations, and doctrinal terms have tighter instructions. The glossary contains **173 entries**, including **89 with specific usage rules**.
 
-The source risk layer also compares raw recognition with corrected Greek and uses decoder uncertainty where available. A deterministic high source risk finding blocks readiness even if the review model overlooks it. Minor findings remain visible without automatically holding an otherwise accepted lecture.
+<TheophoniaTerm />
 
-This division matters. Glossary instructions guide the models; they are not a promise that every terminology rule is enforced by code. The blocking controls combine exact structural checks, source risk evidence, and a complete bilingual judgment.
+Code checks for missing, duplicated, reordered, or stale passage IDs. A failed translation gets up to three isolated retries. Bilingual review then checks each Greek and English pair for omissions, additions, terminology, names, and numbers.
+
+<TheophoniaEvidence />
+
+A large unexplained Greek edit or a combination of low decoder confidence and substantial changes can place a passage on hold even if the reviewer overlooks it. An operator can return to the original audio to resolve the finding.
 
 ## Repair has a defined scope and stopping point
 
-A finding names the affected passage, evidence, severity, and required action. An English defect retranslates that passage. A source defect can trigger one tightly bounded decode from the exact canonical audio, followed by the configured Greek post editor. Raw recovery text is preserved as evidence; only the normalized result can enter a child revision.
+Each finding names the affected passage, its evidence, its severity and the required action. The type of defect decides the route.
 
-Recovery has its own acceptance checks for empty output, pathological repetition, known hallucination patterns, and implausible word density. The resulting English must then pass polarity checks and a separate whole passage semantic verifier against the accepted Greek. Material errors produce structured feedback for up to three translation attempts.
+<dl class="repair-routes">
+  <div><dt>If the English is wrong</dt><dd>Retranslate the affected passage from the accepted Greek.</dd></div>
+  <div><dt>If the Greek is in doubt</dt><dd>The system can decode the disputed audio window once and send it through the Greek editor. It keeps the raw result as evidence. Only the edited Greek can enter a new revision.</dd></div>
+</dl>
 
-If an attempt fails, already accepted work survives. Any accepted Greek correction remains preserved, prior English is retained where translation failed, and unresolved findings stay held in an exact repair ledger. A later explicit retry can address only those unresolved findings.
+### What a repair must pass
 
-**Repair completion is not review clearance.** The ordinary run stops at the repair boundary. An operator explicitly requests certification of the changed revision. Fresh review covers repaired passages and immediate neighbors only when every unaffected decision has provably identical evidence. Otherwise, the system falls back to a complete review. Release requires a current ready review and matching downstream artifacts.
+The system screens recovered text for empty output, repeated loops, known hallucinations, and implausible word counts for the duration of the clip.
+
+Code checks whether the English adds or drops a negation. A separate verifier reads the whole English passage against the accepted Greek.
+
+“The other day” can preserve the meaning when the exact day is incidental. A dropped “not” or a change in who spoke can reverse it. For a material error, the verifier cites the Greek and English and sends feedback for up to three translation attempts.
+
+### When an attempt fails
+
+If translation fails, the system keeps any accepted Greek correction and the prior English. The repair ledger lists the unresolved findings so an operator can retry just those passages.
+
+### Where repair stops
+
+Repair ends with a new revision. The operator requests a separate review before it can advance.
+
+That review covers only the repaired passages and their immediate neighbors when every unaffected decision has provably identical evidence. Otherwise the system falls back to a complete review. The lecture can advance once that review passes and the outputs match the reviewed revision.
 
 ## A repair that can be traced
 
-One recorded lecture repair changed three passages and reused the accepted transcription. Its repair record was marked ready. That demonstrates passage scoped correction and preserved lineage; the repair record alone does not establish final publication approval.
+In one recorded repair, three passages changed. The system reused the accepted transcription and kept the before and after text, source timestamps, and decision for each passage.
 
-Stable passage identities connect the finding, before and after text, source timing, and repair decision. SHA 256 hashes bind artifacts to the exact transcript, glossary, prompts, policies, and evidence that produced them. An old review cannot silently approve new text. Unchanged passages can remain reusable because their identities and evidence are checked.
+**What makes a review reusable?** Each passage has a stable ID. SHA-256 hashes identify its transcript, glossary, prompts, policies, and evidence. A previous decision carries forward only when its inputs still match.
 
-The final bundle is checked again for a ready review, consistent revision hashes, complete passage coverage, and valid output media. Source timing and generated media timing remain separate, so a changed rendering cannot rewrite the recording's evidence clock. The operator controls the publication invocation.
+Before publication, the coordinator checks the current review, revision hashes, passage coverage, and output media. Greek source timestamps stay tied to the recording even if the English audio changes length. The operator makes the final decision.
 
-## Durable execution behind the quality gates
+## Checking what listeners hear
 
-The coordinator uses SQLite task state, renewable worker leases, and fencing tokens. A recovered worker cannot overwrite the result of a newer lease. Idempotency keys include stage versions, semantic inputs, and configuration, allowing completed work to be reused after an interruption. Retries stay local to the failed task.
+The narrator reads a separate, reviewed copy of the English. Connected sentences stay together so the voice carries a thought across a pause. Each clip keeps its source paragraph ID.
 
-Execution status and quality disposition are separate records. A worker can finish successfully and persist a manual hold. That is a useful result: the operator receives a complete repair ledger instead of a crashed job or a falsely approved lecture.
+Any wording change for spoken delivery goes through review. The approved translation stays available for comparison.
 
-The inspected archive demonstrates batch operation and a traceable repair, while the implementation shows the controls around those outputs. It does not establish a measured accuracy rate. A confident, plausible recognition error can still escape detection, which is why inspectable source evidence and operator judgment remain part of the system.
+### Rendering checks
 
-I built the Python coordination and quality layer around speech recognition, indexed retrieval, language model adapters, and immutable artifacts. The result is a recoverable workflow for specialist recordings: errors can be located, corrections can be challenged, and every release decision can be traced to the version actually reviewed.
+Each clip uses a pinned voice reference and model configuration. The renderer checks for speech throughout the clip and for a plausible duration given the word count. During assembly, punctuation guides the pauses and a common loudness target keeps the volume consistent.
+
+### Checking the words against the script
+
+We transcribe the generated English audio and compare it with the approved words for that passage. A missing phrase, repeated speech or an unexpectedly long passage can trigger a second decode with shifted audio windows.
+
+**If the words reappear,** the first checker may have clipped the phrase at a window boundary.
+
+**If the mismatch persists,** we can inspect and regenerate the affected passage while keeping the accepted audio around it.
+
+The final English captions follow the timing of the rendered passages. A reviewer can use the passage ID to find the corresponding moment in the original Greek.
+
+<details>
+  <summary>How readers find a lecture by phrase or subject</summary>
+  <p>A remembered phrase can match the indexed transcript and bring back a passage excerpt. A subject search can also find lectures through BGE-M3 embeddings of lecture metadata. The search page labels a result drawn from a summary, so readers can tell where the match came from. Keyword search remains available if the semantic lookup fails.</p>
+</details>
+
+## Engineering at archive scale
+
+### Bringing older transcripts into review
+
+The importer verifies that the recording matches its stored hash and checks the imported passage timestamps against the recording. It looks for speech in the gaps, decodes eligible windows, and translates the recovered words. The restored passages go back in source order for a full bilingual review.
+
+### Sharing a speech model
+
+One lecture can enter review while the next is being transcribed. When the reviewer flags audio for another decode, the repair worker uses the same loaded Whisper model as transcription. When both need it, each has four of eight decoding slots by default. Either can borrow idle slots.
+
+Independent repairs can run together. A passage that depends on an earlier edit waits until that edit is saved.
+
+### Picking up after an interruption
+
+- **Reuse a result.** The worker checks the passage, model, prompt policy, and inputs against a saved response, then verifies its hash. A changed input requires a fresh result.
+- **Protect the newer attempt.** SQLite records who owns each task. Renewable leases and fencing tokens prevent a worker returning late from overwriting a newer result.
+- **Retry the affected task.** An idempotency key derived from the stage version, inputs, and configuration lets completed tasks survive a restart. A finished task can still leave a passage on hold for review.
+
+Transcription and narration can run on remote GPU workers. The coordinator decides which results advance and records call durations and known queue waits. The timing record also flags retries and cache hits.
+
+[Engineering note · How the workers share the load](/projects/theophonia/workers-and-timing/)

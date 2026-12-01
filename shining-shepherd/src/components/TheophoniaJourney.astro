@@ -1,0 +1,37 @@
+---
+const stops = [
+  { label: 'Recover the Greek', href: '#how-misunderstood-speech-becomes-a-supported-correction', detail: 'Recording and reference texts' },
+  { label: 'Translate the meaning', href: '#translation-and-review-check-different-failure-modes', detail: 'Terminology and bilingual review' },
+  { label: 'Check the narration', href: '#checking-what-listeners-hear', detail: 'English script and finished audio' },
+];
+---
+<nav class="journey" aria-labelledby="journey-heading">
+  <div class="title">
+    <h2 id="journey-heading">From Greek speech to English audio</h2>
+    <span class="wave" aria-hidden="true">{[10,22,14,38,49,26,12,35,58,35,16,24,42,28,12,7].map(height => <i style={`height:${height}px`} />)}</span>
+  </div>
+  <div class="steps">{stops.map(stop => <a href={stop.href}><strong>{stop.label}</strong><span>{stop.detail}</span></a>)}</div>
+</nav>
+<style>
+  .journey { position:static; display:block; width:100%; transform:none; margin:1.6rem 0 2rem; padding:clamp(1.25rem,3.5vw,2rem); border-radius:12px; background:linear-gradient(117deg,#101f35,#182e48); color:#f4f7fa; }
+  .title {display:flex; align-items:center; gap:1rem; justify-content:space-between; margin:0 0 1.5rem;}
+  .title h2 {max-width:18ch; font-family:inherit; font-size:clamp(1.65rem,3.2vw,2.4rem); font-weight:600; line-height:1.09; letter-spacing:-.035em; margin:0;}
+  .wave {display:flex; align-items:center; gap:4px; padding:0 .65rem; color:#89d5c3;}
+  .wave i {display:block; width:3px; border-radius:3px; background:currentColor;}
+  .steps {display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;}
+  .steps a {display:block; border-top:2px solid #86c5ba; padding:.75rem 0 .2rem; color:#fff; text-decoration:none;}
+  .steps strong {display:block;font-size:1rem; text-decoration:underline;text-underline-offset:4px;text-decoration-color:#88aaa9;}
+  .steps span {display:block; font-size:.83rem;line-height:1.5;color:#cedbe6;margin-top:.35rem;}
+  .steps a:hover strong,.steps a:focus-visible strong {text-decoration-color:#fff;}
+  @media(max-width:580px) {
+    .title {margin-bottom:1rem;}
+    .wave {gap:2px; padding:0; transform:scaleY(.8);}
+    .wave i {width:2px;}
+    .steps {grid-template-columns:1fr;gap:0;}
+    .steps a {border-top:1px solid #526879; padding:.65rem 0;}
+    .steps span {margin-top:.15rem;}
+  }
+  @media(max-width:639px) {
+    :global(body:has(.journey) [data-nav-container] ul) {mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent);}
+  }
+</style>

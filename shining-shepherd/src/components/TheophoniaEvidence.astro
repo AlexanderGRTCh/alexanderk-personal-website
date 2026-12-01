@@ -1,0 +1,93 @@
+---
+const levels = [
+  {
+    evidence: 'Recognition signals',
+    condition: 'For every passage',
+    description: 'The reviewer sees edit counts, repetition and any available recognition confidence.',
+  },
+  {
+    evidence: 'Changes in context',
+    condition: 'When the Greek wording changes',
+    description: 'The reviewer also sees which words changed and their positions in the Greek.',
+  },
+  {
+    evidence: 'Original transcript excerpt',
+    condition: 'When source risk is high or the comparison is cut short',
+    description: 'The reviewer also receives up to 2,000 characters of raw Greek transcription.',
+  },
+];
+---
+
+<figure class="source-evidence" aria-labelledby="source-evidence-title">
+  <figcaption>
+    <strong id="source-evidence-title">What the bilingual reviewer sees</strong>
+    <p>Every passage pairs edited Greek with English. The system adds source evidence as needed.</p>
+  </figcaption>
+  <ol>
+    {levels.map((level, index) => (
+      <li>
+        <div class="marks" aria-hidden="true">
+          {levels.map((_, mark) => <i class:list={['mark', { filled: mark <= index }]} />)}
+        </div>
+        <div class="level">
+          <strong>{level.evidence}</strong>
+          <span>{level.condition}</span>
+        </div>
+        <p>{level.description}</p>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .source-evidence {
+    --paper: #f2f6fa;
+    --ink: #172c42;
+    --muted: #47596d;
+    --line: #bac9d4;
+    --mark: #286469;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    color: var(--ink);
+    margin: 1.65rem 0;
+    padding: clamp(1rem, 3vw, 1.6rem);
+  }
+  .source-evidence figcaption > strong {
+    display: block;
+    font-size: clamp(1.15rem, 2.8vw, 1.42rem);
+    letter-spacing: -.025em;
+    line-height: 1.22;
+  }
+  .source-evidence p, .level span {
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .source-evidence figcaption p { margin: .45rem 0 1rem; max-width: 62ch; }
+  .source-evidence ol { list-style: none; margin: 0; padding: 0; }
+  .source-evidence li {
+    align-items: start;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: .35rem .8rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 0;
+    padding: .85rem 0;
+  }
+  .source-evidence li:last-child { padding-bottom: 0; }
+  .marks { display: flex; gap: .2rem; padding-top: .44rem; }
+  .mark { border: 1px solid var(--mark); border-radius: 50%; height: .45rem; width: .45rem; }
+  .mark.filled { background: var(--mark); }
+  .level strong { display: block; font-size: 1rem; line-height: 1.35; }
+  .level span { display: block; font-size: .82rem; margin-top: .16rem; }
+  .source-evidence li p { grid-column: 2; }
+  @media (min-width: 640px) {
+    .source-evidence li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr); }
+    .source-evidence li p { grid-column: 3; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .source-evidence { --paper: #152438; --ink: #ecf3fa; --muted: #b9cad8; --line: #43586b; --mark: #91d2cc; }
+  }
+</style>

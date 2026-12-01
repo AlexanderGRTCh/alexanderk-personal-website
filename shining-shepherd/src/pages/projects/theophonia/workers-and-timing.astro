@@ -1,0 +1,66 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+
+const article = '/projects/theophonia/#engineering-at-archive-scale';
+---
+
+<Layout title="Workers and timing | Theophonia | Alexander Kemos" description="How Theophonia schedules transcription and repair, shares a speech model and measures where work waits.">
+  <article class="note note-theophonia">
+    <a class="back" href={article}>Back to engineering at archive scale</a>
+    <header>
+      <h1>How the workers share the load</h1>
+      <p class="lead">While one lecture is being transcribed, a reviewer can flag a phrase in another. Both jobs need the same speech decoder. Theophonia keeps one copy loaded and reserves room for both kinds of work.</p>
+    </header>
+
+    <figure aria-labelledby="work-title">
+      <figcaption id="work-title">Two lectures, one local decoder</figcaption>
+      <div class="coordinator"><strong>Batch coordinator</strong><span>Starts the next transcription and hands a verified transcript revision to review.</span></div>
+      <div class="lanes">
+        <div class="lane"><h2>Transcription worker</h2><p>Decodes speech windows from the next recording.</p><b>4 reserved slots</b></div>
+        <div class="lane repair"><h2>Source repair worker</h2><p>Replays the disputed window from a lecture under review.</p><b>4 reserved slots</b></div>
+      </div>
+      <div class="decoder"><strong>Shared Whisper decoder</strong><span>Up to eight requests at once by default. Either worker can borrow idle slots.</span></div>
+    </figure>
+
+    <section>
+      <h2>Which decisions stay with the coordinator?</h2>
+      <p>Transcription and narration can also run on a remote GPU. The coordinator sends a versioned task with references to the exact input files. The worker verifies those inputs and returns its result. The coordinator checks that the result belongs to the reviewed revision before anything advances. Moving the computation keeps editorial authority in one place.</p>
+    </section>
+    <section>
+      <h2>What happens after an interruption?</h2>
+      <p>Each worker receives a task tied to exact input artifacts. If it stops after decoding a passage, a retry can recover the saved result when the recording, window, model and decoder settings still match. The coordinator tracks who owns the task and checks the result before advancing. Independent repairs can overlap, while edits that depend on an earlier passage wait for that change.</p>
+    </section>
+    <section>
+      <h2>Where did the time go?</h2>
+      <p>Workers record start and finish events in SQLite. A call ID pairs the two timestamps. The scheduler records queue time where it can observe the wait. A repair can therefore show time spent waiting for the decoder, time spent running it and whether it reused a saved result.</p>
+      <p>When two calls overlap, both contribute worker time during the same minute on the clock. The report keeps call duration and observed overlap separate. Detailed timing expires independently of the permanent record of which audio and transcript were used.</p>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .note { --line:#cbd5e1; --muted:#475569; --panel:#edf2f8; --ink:#18263d; max-width:48rem; margin:0 auto; color:var(--ink); }
+  .back { color:#435a88; font-size:.9rem; font-weight:600; text-decoration:underline; text-underline-offset:.22em; }
+  header { margin:1.6rem 0 2rem; }
+  h1 { font-size:clamp(2.2rem,6vw,3.65rem); letter-spacing:-.055em; font-weight:700; line-height:1.03; text-wrap:balance; }
+  .lead { max-width:63ch; margin-top:1rem; color:var(--muted); font-size:1.1rem; line-height:1.65; }
+  figure { padding:clamp(1rem,4vw,1.65rem); border:1px solid var(--line); border-radius:1rem; background:var(--panel); }
+  figcaption { margin-bottom:1rem; font-size:1.12rem; font-weight:650; }
+  .coordinator,.decoder { padding:.9rem 1rem; border-radius:.5rem; background:#223859; color:#f0f5ff; }
+  .coordinator span,.decoder span { display:block; font-size:.88rem; line-height:1.5; margin-top:.18rem; }
+  .lanes { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin:.75rem 0; }
+  .lane { border-inline-start:3px solid #6793bf; padding:.75rem; }
+  .repair { border-inline-start-color:#b98c58; }
+  .lane h2,.coordinator strong,.decoder strong { font-size:.98rem; font-weight:650; }
+  .lane p,.lane b { font-size:.87rem; line-height:1.45; }
+  .lane p { margin:.25rem 0 .55rem; color:var(--muted); }
+  section { margin:2.15rem 0; }
+  section h2 { font-size:1.35rem; font-weight:650; letter-spacing:-.022em; }
+  section p { max-width:68ch; margin:.55rem 0 0; color:var(--muted); line-height:1.7; }
+  @media (max-width:32rem) { .lanes {grid-template-columns:1fr;} }
+  @media (prefers-color-scheme:dark) {
+    .note { --line:#3d506a; --muted:#b8c6d9; --panel:#18263b; --ink:#ecf2fb; }
+    .back { color:#b5caff; }
+  }
+  @media (max-width:639px) { :global(body:has(.note-theophonia) [data-nav-container] ul) { mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent); } }
+</style>
