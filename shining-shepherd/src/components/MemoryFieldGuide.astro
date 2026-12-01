@@ -58,12 +58,26 @@ const stages = [
 
   <section aria-labelledby="how-memory-enters-the-system">
     <h2 id="how-memory-enters-the-system">How memory stays current</h2>
-    <p class="intro">One session can produce a fact, a record of an event, and a procedure worth repeating. Each follows its own path through the store.</p>
+    <p class="intro">After a working session goes quiet, an hourly watcher reads the new conversation and extracts what a future agent can reuse.</p>
     <NoteFigure slug="memory-lifecycle" />
     <details id="memory-types-and-authorship">
-      <summary>Memory types and authorship</summary>
-      <p>Semantic memory stores facts. Episodic memory stores events such as completed tasks. Procedural memory stores instructions, including procedures inferred from repeated work. Human-curated rules and decisions are protected from automated merging.</p>
+      <summary>How one build fix can become three memories</summary>
+      <p>Suppose a build fails because it ran under the wrong version of Node. From the conversation that fixes it, the watcher can save three short notes.</p>
+      <dl>
+        <dt>Fact · semantic</dt><dd>The build reads its Node version from <code>.nvmrc</code>.</dd>
+        <dt>Result · episodic</dt><dd>The build passed after switching to the pinned version.</dd>
+        <dt>Procedure · inferred</dt><dd>Check the active Node version against <code>.nvmrc</code> before rebuilding.</dd>
+      </dl>
+      <p>Each extracted note carries the session tag. If a later agent needs the exact error, it can use that tag to narrow a separate Echo search to the original exchange.</p>
     </details>
+    <h3 class="run-heading">Automatic nightly cleanup</h3>
+    <p class="intro">At 3 a.m. workstation time, a scheduled job screens eligible memories for possible duplicates. Only memories with a plausible match need an exact neighbor lookup in SQLite.</p>
+    <p class="run-caption" id="nightly-run-date">Recorded nightly run · <time datetime="2026-11-09">November 9, 2026</time></p>
+    <div class="funnel" role="group" aria-labelledby="nightly-run-date">
+      <div><strong>24,021</strong><span>eligible memories screened</span></div>
+      <div><strong>18</strong><span>needed an exact SQLite lookup</span></div>
+      <div><strong>69 s</strong><span>for the full cleanup</span></div>
+    </div>
     <details id="consolidation-retirement-and-self-maintenance">
       <summary>Watermarks, consolidation, and retirement</summary>
       <p>Each session has a watermark that records the last processed position. The watcher resumes there. SQLite’s write-ahead log allows concurrent readers while new records are written. Echo independently chunks and embeds meaningful messages, including exchanges that yield no curated memory.</p>
@@ -88,6 +102,10 @@ const stages = [
   .memory-guide>section{margin:3.1rem 0;scroll-margin-top:5rem}
   .memory-guide h2{font-size:clamp(1.55rem,3vw,2.05rem);line-height:1.14;letter-spacing:-.035em;margin:0 0 .65rem;color:var(--ink);text-wrap:balance}
   .intro{max-width:68ch;color:var(--muted);margin:0 0 1.35rem;line-height:1.65}
+  .run-heading{margin:1.6rem 0 .45rem;font-size:1.22rem;color:var(--ink)}
+  .run-caption{margin:0 0 .45rem;color:var(--muted);font-size:.85rem;font-weight:600}
+  .run-caption time{white-space:nowrap}
+  #how-memory-enters-the-system{scroll-margin-top:5.5rem}
   .stores,.funnel{display:grid;gap:0;overflow:hidden}
   .stores{grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
   .stores>div{padding:1.15rem 1.3rem;background:var(--panel);border-top:3px solid #6485bb}
@@ -104,7 +122,7 @@ const stages = [
   .memory-guide summary{font-weight:620;color:var(--ink);cursor:pointer}
   .memory-guide summary::marker{color:var(--accent)}
   .memory-guide summary:focus-visible,.read:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .memory-guide details p{margin:.7rem 0 0}
+  .memory-guide details p{margin:.7rem 0 0;max-width:68ch}
   .memory-guide dl{display:grid;grid-template-columns:minmax(9rem,1fr) 2.5fr;margin:.8rem 0 0}
   dt,dd{padding:.65rem 0;border-bottom:1px solid var(--line);margin:0;line-height:1.55}
   dt{font-size:.92rem;font-weight:650;padding-right:1.25rem}
