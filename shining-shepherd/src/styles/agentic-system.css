@@ -214,6 +214,37 @@ html:has(article.ags) { overflow-x: clip; }
 .ags-pill-mint { background: var(--mint); }
 
 /* ---------- Notes (visible depth layer) ---------- */
+.ags-download {
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+  margin: 2rem 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.ags-download > div:first-child { flex: 1 1 21rem; }
+.ags-download h3 { color: var(--ink); font-size: 1.5rem; line-height: 1.2; margin: 0; }
+.ags-download p { line-height: 1.55; margin: .5rem 0 .75rem; max-width: 52ch; }
+.ags-download a { font-size: .9rem; }
+.ags-download-action { display: grid; gap: .55rem; justify-items: start; }
+.ags-download-action small { color: var(--muted); font-size: .8rem; }
+.ags a.ags-download-button {
+  align-items: center;
+  background: var(--indigo);
+  border-radius: .55rem;
+  color: var(--card);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 1rem;
+  min-height: 44px;
+  padding: .65rem 1.15rem;
+  text-decoration: none;
+}
+.ags a.ags-download-button:hover { box-shadow: 0 0 0 3px var(--indigo-soft); }
+
 .ags-notes {
   border-left: 3px solid var(--indigo);
   display: grid;
