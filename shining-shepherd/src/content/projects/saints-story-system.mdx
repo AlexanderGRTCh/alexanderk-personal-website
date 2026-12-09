@@ -3,11 +3,11 @@ title: "Fewer Stages, Better Stories: Testing Seven AI Writing Systems"
 description: "I built a ten-stage multi-agent pipeline to write narrated saint biographies. A system with one writer and one checker scored higher in blind reads and used about a sixth of the tokens."
 thumbnail: "/assets/saints-story-system-cover.svg"
 thumbnailAlt: "A ten-stage story pipeline above a four-step Simple system. Simple scored 14.2 of 16 with about 106 thousand tokens per story; the pipeline scored 13.3 with about 600 thousand."
-tags: ["Agent orchestration", "LLM-as-judge", "Token economics", "Python"]
+tags: ["Agentic workflows", "LLM evaluation", "Token cost", "Python"]
 order: 3.6
 publishedAt: "2026-12-09"
 updatedAt: "2026-12-09"
-readTime: "9 minute engineering case study"
+readTime: "8 minute engineering case study"
 status: "Internal experiment · AI-judged · viewer retention pending"
 role: "System design, evaluation method, agent supervision, and the final production call."
 ---
@@ -18,7 +18,6 @@ import SaintsScores from '../../components/SaintsScores.astro';
 import SaintsJoseph from '../../components/SaintsJoseph.astro';
 import SaintsHardNo from '../../components/SaintsHardNo.astro';
 import SaintsLessons from '../../components/SaintsLessons.astro';
-import SaintsArchitectures from '../../components/SaintsArchitectures.astro';
 
 <div class="case-metrics">
   <div class="case-metric"><strong>14.2 / 16</strong><span>Simple's average blind score, against 13.3 for the pipeline</span></div>
@@ -29,25 +28,24 @@ import SaintsArchitectures from '../../components/SaintsArchitectures.astro';
 
 ## The short version
 
-I run a YouTube channel of 10-minute narrated saint biographies. Most viewers left in the first 30 seconds, so I spent three weeks building better writing systems. Each new version added stages and validation gates to fix the last one's weak spot. The best result came from taking almost all of them out and keeping code in charge of only what must not fail.
+I run a YouTube channel of 10-minute narrated biographies. Most viewers left in the first 30 seconds, so I spent three weeks building better writing systems. Each new version added stages and checks to fix the last one's weak spot. The best result came from taking almost all of them out.
 
 <SaintsPipelineCompare />
 
 - **The extra stages didn't pay for themselves.** The ten-stage pipeline beat the old scripts by 0.9 on average, then lost to a four-step system by 0.9 at about six times the tokens.
-- **Three good examples beat pages of rules.** Fixed few-shot exemplars from the best-retained videos did more than pages of prompt rules.
-- **Control belongs in code, creativity in the agent.** A deterministic runner owns order, budget and checks; one agent owns the write, reread and revise loop.
-- **The claim is narrow.** Six stories, LLM judges, and confounded variables. Real viewer retention comes next.
+- **Three good examples beat pages of rules.** The writer saw the same three excerpts from the channel's best-retained videos every time.
+- **The claim is narrow.** Six stories, AI judges, and several factors changed at once. Real viewer retention comes next.
 
 ## Why were viewers leaving?
 
-In November 2026, full episodes had a median relative retention of 0.33. On YouTube's scale 0.5 is average for videos of similar length, and only 2 of 41 episodes were above it. A good episode has to satisfy four objectives at once, and two of them pull against the other two:
+In November 2026, full episodes had a median relative retention of 0.33. On YouTube's scale 0.5 is average for videos of similar length, and only 2 of 41 episodes were above it. A good episode needs four things at once:
 
 - **A hook:** a person in a moment of tension, not background.
 - **Sustained interest:** an open question, with no point made twice.
 - **Accuracy:** every event, quote and miracle from admitted sources. No invented feelings or motives.
 - **Theological fidelity:** an Orthodox reviewer approves how faith, miracles and Scripture are presented.
 
-I wanted a repeatable system rather than one good script. The constraints: a token budget per episode, and a local machine that allows at most two concurrent model calls.
+I wanted a repeatable system rather than one good script, within a token budget per episode, on a local machine that runs at most two model calls at once.
 
 <details>
 <summary>The setup: models, roles and guardrails</summary>
@@ -60,9 +58,9 @@ I wanted a repeatable system rather than one good script. The constraints: a tok
 | Editors, Orthodox reviewer, picker | Astra (gpt-6.2-astra, high or ultra effort) | Blind-picked drafts, made final edits, reviewed theology |
 | Judges | Sol and Astra | Scored finished stories blind |
 
-From the second system on, each pipeline was a Python runner: deterministic orchestration that called models in a fixed order, persisted every prompt and response, enforced a hard token cap and refused to skip a stage. The lead agent changed that code from a written brief, ran fixture tests with mocked model calls, then ran real stories.
+Each pipeline was Python runner code. The runner called models in a fixed order, saved every call, enforced a token cap and refused to skip a stage. The lead agent changed that code from a written brief, ran fixture tests with no paid calls, then ran real stories.
 
-Every brief carried the same guardrails: story text only, no uploads, no writes to published files, no hard deletion, a concurrency limit of two, hidden processes, and nothing left running.
+Every brief carried the same guardrails: story text only, no uploads, no changes to published files, no hard deletion, at most two model calls at once, hidden processes, and nothing left running.
 
 </details>
 
@@ -70,7 +68,7 @@ Every brief carried the same guardrails: story text only, no uploads, no writes 
 
 <SaintsEvolution />
 
-The first system, Classic, was already fairly simple. The big pipelines added a spine, an outline, three drafts, a blind pick, a claim ledger, four separate reviews, a final edit and span rechecks. Simple is Classic without the outline and ledger, plus three things learned along the way: few-shot examples, a scene-first opening and a self-refine pass.
+The first system, Classic, was already fairly simple. The big pipelines added a spine, an outline, three drafts, a blind pick, a claim ledger, four separate reviews, a final edit and span rechecks. Simple is Classic without the outline and ledger, plus three things learned along the way: best-video examples, a scene-first opening and a self-reread.
 
 <details>
 <summary>The decisions behind each turn</summary>
@@ -86,40 +84,30 @@ The first system, Classic, was already fairly simple. The big pipelines added a 
 
 </details>
 
-## How did I decide where control should live?
-
-The first system was agent-led. An agent followed written SOP documents and ran each step itself. It produced the scheduled batch, but it was hard to audit: steps could drift, nothing was metered, and a skipped review left no trace.
-
-So I moved control into code. A Python runner called each model as a function, in a fixed order, behind validation gates. That gave me auditability, per-call token accounting and fail-closed checks. It also exposed the cost. Every gate became an objective the writer optimised against, and every stage added tokens and failure points. When I tuned a gate to rescue one story, interest dropped on the others.
-
-The question changed from "how much control?" to "where does control belong?" Facts, theology, budget, ordering and the final lock are pass or fail, so code owns them and fails closed. Storytelling is not pass or fail, so one agent gets a single session to write, reread as a first-time viewer and revise, guided by examples instead of rules. That hybrid is Simple.
-
-<SaintsArchitectures />
-
 ## How did I compare versions without waiting for viewers?
 
-Real retention takes weeks to arrive and the recommendation algorithm adds noise, so every version went to a blind LLM-as-judge panel of three readers. It is a cheap proxy metric, so I treated it as one.
+Real retention takes weeks to arrive and the recommendation algorithm adds noise, so every version went to a blind panel of three AI readers.
 
 <div class="engineering-grid">
   <section>
     <h3>Three fresh readers</h3>
-    <p>A casual listener, an editor and a commissioner: three personas on two models, each in a fresh session with no memory of earlier rounds.</p>
+    <p>A casual listener, an editor and a commissioner, each starting with no memory of earlier rounds.</p>
   </section>
   <section>
     <h3>Blind and shuffled</h3>
-    <p>Versions were labelled A, B and C and shuffled per reader to remove position bias. Every version used the same admitted research.</p>
+    <p>Versions were labelled A, B and C and shuffled for each reader. Every version used the same research.</p>
   </section>
   <section>
     <h3>Four traits, 0 to 4 each</h3>
-    <p>A rubric of hook (scored on the first 75 words only), sustained interest, clarity and payoff, then a forced rank.</p>
+    <p>Hook (scored on the first 75 words only), sustained interest, clarity and payoff, then a forced rank.</p>
   </section>
   <section>
     <h3>Anchored to real retention</h3>
-    <p>Each reader first saw calibration anchors: a high-retention opening (42% average viewed) and a low one (17%).</p>
+    <p>Each reader first saw a high-retention opening (42% average viewed) and a low one (17%), labelled for calibration only.</p>
   </section>
 </div>
 
-Readers also quoted the line where a casual viewer would click away and said whether they would watch to the end. Every call logged input, cached and output tokens, with generation and evaluation costs counted separately. A three-reader panel cost about 91k to 96k tokens.
+Readers also quoted the line where a casual viewer would click away and said whether they would watch to the end. Every call logged input, cached and output tokens, with writing and judging counted separately. A three-reader panel cost about 91k to 96k tokens.
 
 ## What did the blind panel say?
 
@@ -148,7 +136,7 @@ The one story the pipeline won, Lucia, is also where Simple's hook was weakest: 
 </details>
 
 <blockquote>
-<p><strong>What else changed.</strong> This is a comparison of configurations, not an ablation. Simple's writer was Astra; Classic4's drafts came from Sol. Simple had the examples and the scene-first rule from the start, while Classic4 got them only in its last two rounds, where it still scored 13 to 14. Each system had its own prompts. So the result shows that this configuration beat these pipelines, not which single factor caused it.</p>
+<p><strong>What else changed.</strong> Simple's writer was Astra; Classic4's drafts came from Sol. Simple had the examples and the scene-first rule from the start, while Classic4 got them only in its last two rounds, where it still scored 13 to 14. Each system had its own prompts. So the result shows that this configuration beat these pipelines, not which single factor caused it.</p>
 </blockquote>
 
 ## What changed in the opening?
@@ -159,22 +147,22 @@ The opening is where most viewers leave, so it shows the difference best. Both v
 
 ## What broke along the way?
 
-Most of the pipeline's cost came from engineering problems, not from writing. The most important fix made verdict handling fail closed, so a reviewer's objection could not be lost.
+Most of the pipeline's cost came from engineering problems, not from writing. The most important fix was making sure a reviewer's objection could not be lost.
 
 <SaintsHardNo />
 
 <details>
 <summary>Five more problems and what I did about them</summary>
 
-**Budget caps stopped every run.** I set 500k, then 650k tokens per story. A full Classic4 chain needed more, so runs halted on budget exhaustion before their final edit or recheck. Raising the cap would have hidden the real problem: too many stages.
+**Budget caps stopped every run.** I set 500k, then 650k tokens per story. A full Classic4 chain needed more, so runs held before their final edit or recheck. Raising the cap would have hidden the real problem: too many stages.
 
 **Strict checkers fought the story.** Early checkers blocked a script for missing a source tag on each miracle. I ruled that one clear tradition framing covers the miracles, and per-claim attribution became a note.
 
-**Rules made to fix one script hurt the rest.** Held-payoff gates and phrase blockers lifted the story they were tuned on and lowered interest everywhere else: overfitting to a single example.
+**Rules made to fix one script hurt the rest.** Held-payoff gates and phrase blockers lifted the story they were tuned on and lowered interest everywhere else.
 
-**A process leak filled the machine's memory.** A local bridge that relays model calls leaked about 1,500 orphaned helper processes over two days. Memory use reached 75 of 76 GB and an audit run crashed. Restarting the two gateways brought it down to 40 GB.
+**A process leak filled the machine's memory.** A local bridge that relays model calls leaked about 1,500 helper processes over two days. Memory use reached 75 of 76 GB and an audit run crashed. Restarting the two gateways brought it down to 40 GB.
 
-**I couldn't see why agents decided things.** Every model stage now returns a short structured rationale: what it decided, the evidence, what it rejected and what it was unsure about. It goes into a decision log per story. A missing rationale never blocks a stage, and it is never fed to later stages, so they stay independent and the log cannot contaminate their context.
+**I couldn't see why agents decided things.** Every model stage now returns a short "why": what it decided, the evidence, what it rejected and what it was unsure about. It goes into a decision log per story. A missing "why" never blocks a stage, and it is never fed to later stages, so they stay independent.
 
 </details>
 
@@ -186,8 +174,8 @@ Most of the pipeline's cost came from engineering problems, not from writing. Th
 
 These are AI-judged predictions, not measured retention.
 
-- **Small sample, no significance test:** six stories and three readers each. A 1-point gap on one story is within noise; the 1.8-point average gap over the scheduled scripts, held across six stories, is the signal.
-- **Same-family judges:** the judges came from the same model family as the writers, which risks self-preference bias. Cross-family judges were not used.
+- **Small sample:** six stories and three readers each. A 1-point gap on one story is within noise; the 1.8-point average gap over the scheduled scripts, held across six stories, is the signal.
+- **Same-family judges:** the judges came from the same model family as the writers.
 - **Thin example data:** the best-retained videos had 30 to 216 views, so the examples are hints, not proof.
 - **Hooks are still the weak spot:** Simple's Lucia hook scored 2 of 4.
 
