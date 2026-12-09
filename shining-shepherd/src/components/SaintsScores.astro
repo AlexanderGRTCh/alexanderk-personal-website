@@ -1,0 +1,155 @@
+---
+// Saints story system, figure 3: blind panel scores per story and story-writing tokens.
+// Source: round34/REPORT-ALL6.md. Score = mean of three blind readers, out of 16.
+// Palette validated on #0d182a (dark band, chroma, CVD, normal-vision, contrast all pass):
+// scheduled #7c83f0, classic4 #d9823f, simple #25b58c. Each series also has its own marker shape.
+const series = [
+  { key: 'sched', label: 'Scheduled scripts (Classic)', short: 'Scheduled' },
+  { key: 'c4', label: 'Classic4 pipeline', short: 'Classic4' },
+  { key: 'simple', label: 'Simple', short: 'Simple' },
+];
+const stories = [
+  { name: 'Anna', sched: 11.0, c4: 13.3, simple: 13.3, tSimple: 82, tC4: 1055, inflated: true },
+  { name: 'Spyridon', sched: 13.7, c4: 12.0, simple: 14.3, tSimple: 129, tC4: 1447, inflated: true },
+  { name: 'Lucia', sched: 12.0, c4: 15.0, simple: 13.3, tSimple: 96, tC4: 604 },
+  { name: 'Eleutherios', sched: 11.3, c4: 14.3, simple: 14.3, tSimple: 85, tC4: 1147, inflated: true },
+  { name: 'Three Holy Youths', sched: 14.7, c4: 12.3, simple: 15.0, tSimple: 121, tC4: 603 },
+  { name: 'Joseph', sched: 12.0, c4: 12.7, simple: 14.7, tSimple: 122, tC4: 599 },
+];
+const avg = { name: 'Average', sched: 12.4, c4: 13.3, simple: 14.2 };
+const lo = 10;
+const hi = 16;
+const pos = (v: number) => `${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+const ticks = [10, 11, 12, 13, 14, 15, 16];
+const tMax = 1500;
+const tw = (v: number) => `${((v / tMax) * 100).toFixed(2)}%`;
+const fmtK = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(2).replace(/0$/, '')}M` : `${v}k`);
+const rows = [...stories, avg];
+---
+<figure class="system-map sx-scores" aria-labelledby="sx-scores-cap">
+  <figcaption id="sx-scores-cap">
+    <span class="map-kicker">Blind panel, six unpublished stories</span>
+    <strong>Simple scored highest on average and cost the least on every story</strong>
+    <span>Each dot is the mean of three blind AI readers, out of 16. Hover or focus a dot for its value.</span>
+  </figcaption>
+
+  <ul class="sx-legend">
+    {series.map((s) => <li><i class={`sx-mk sx-mk-${s.key}`} aria-hidden="true"></i>{s.label}</li>)}
+  </ul>
+
+  <div class="sx-plot" role="img" aria-label="Dot plot of blind panel scores per story. Averages: Scheduled 12.4, Classic4 13.3, Simple 14.2. The table below lists every value.">
+    {rows.map((r) => (
+      <div class:list={['sx-prow', { 'sx-prow-avg': r.name === 'Average' }]}>
+        <span class="sx-pname">{r.name}</span>
+        <span class="sx-ptrack">
+          {ticks.map((t) => <i class="sx-grid" style={`left:${pos(t)}`}></i>)}
+          {series.map((s) => (
+            <span
+              class={`sx-dot sx-dot-${s.key}`}
+              style={`left:${pos(r[s.key])}`}
+              tabindex="0"
+              data-tip={`${s.short} ${r[s.key].toFixed(1)}`}
+            ><i class={`sx-mk sx-mk-${s.key}`}></i></span>
+          ))}
+        </span>
+        <span class="sx-pval">{r.simple.toFixed(1)}</span>
+      </div>
+    ))}
+    <div class="sx-prow sx-axis" aria-hidden="true">
+      <span class="sx-pname"></span>
+      <span class="sx-ptrack">{ticks.map((t) => <b style={`left:${pos(t)}`}>{t}</b>)}</span>
+      <span class="sx-pval">Simple</span>
+    </div>
+  </div>
+  <p class="sx-note">Axis starts at 10 to separate close scores. Differences of about 2 points sit inside the judges' panel-to-panel noise.</p>
+
+  <div class="sx-tokens">
+    <p class="sx-sub">Tokens to write one story</p>
+    {stories.map((r) => (
+      <div class="sx-trow">
+        <span class="sx-pname">{r.name}</span>
+        <span class="sx-tbars">
+          <span class="sx-tbar">
+            <span class="sx-tfill sx-tfill-simple" style={`width:${tw(r.tSimple)}`} tabindex="0" data-tip={`Simple ${r.tSimple}k tokens`}></span>
+            <span class="sx-tval">{r.tSimple}k</span>
+          </span>
+          <span class="sx-tbar">
+            <span class:list={['sx-tfill sx-tfill-c4', { 'sx-tfill-inflated': r.inflated }]} style={`width:${tw(r.tC4)}`} tabindex="0" data-tip={`Classic4 ${fmtK(r.tC4)} tokens${r.inflated ? ', includes earlier revisions' : ''}`}></span>
+            <span class="sx-tval">{fmtK(r.tC4)}{r.inflated && <sup>*</sup>}</span>
+          </span>
+        </span>
+      </div>
+    ))}
+    <ul class="sx-legend sx-legend-small">
+      <li><i class="sx-sw sx-tfill-simple" aria-hidden="true"></i>Simple</li>
+      <li><i class="sx-sw sx-tfill-c4" aria-hidden="true"></i>Classic4</li>
+      <li><i class="sx-sw sx-tfill-c4 sx-tfill-inflated" aria-hidden="true"></i>* Includes earlier revisions and edit trials; a clean run is about 600k</li>
+    </ul>
+  </div>
+</figure>
+
+<style>
+  .sx-scores { --c-sched: #7c83f0; --c-c4: #d9823f; --c-simple: #25b58c; }
+  .sx-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+  .sx-legend li { align-items: center; color: var(--map-muted); display: flex; font-size: .74rem; gap: .45rem; }
+  .sx-legend .sx-mk { position: static; transform: none; }
+  .sx-plot { display: grid; gap: .15rem; }
+  .sx-prow { align-items: center; display: grid; gap: .8rem; grid-template-columns: 8.5rem 1fr 3rem; min-height: 2rem; }
+  .sx-prow-avg { border-top: 1px solid var(--map-line); margin-top: .35rem; padding-top: .35rem; }
+  .sx-prow-avg .sx-pname, .sx-prow-avg .sx-pval { color: #fff; font-weight: 700; }
+  .sx-pname { color: var(--map-muted); font-size: .76rem; line-height: 1.25; }
+  .sx-pval { color: var(--map-accent); font-size: .78rem; font-variant-numeric: tabular-nums; text-align: right; }
+  .sx-ptrack { height: 1.6rem; position: relative; }
+  .sx-grid { border-left: 1px solid rgba(82, 100, 127, .45); bottom: 0; position: absolute; top: 0; }
+  .sx-axis { min-height: 1.2rem; }
+  .sx-axis .sx-ptrack { height: 1rem; }
+  .sx-axis b { color: #91a2bb; font-size: .66rem; font-weight: 500; position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .sx-axis b:last-child { transform: translateX(-100%); }
+  .sx-axis .sx-pval { color: #91a2bb; font-size: .62rem; }
+  .sx-mk { display: inline-block; flex: none; height: 11px; width: 11px; }
+  .sx-mk-sched { background: var(--c-sched); border-radius: 50%; }
+  .sx-mk-c4 { background: var(--c-c4); border-radius: 2px; }
+  .sx-mk-simple { background: var(--c-simple); border-radius: 2px; transform: rotate(45deg); height: 10px; width: 10px; }
+  .sx-dot { align-items: center; display: flex; height: 14px; justify-content: center; position: absolute; top: 50%; translate: -50% -50%; width: 14px; }
+  .sx-dot .sx-mk { box-shadow: 0 0 0 2px #0d182a; }
+  .sx-dot-c4 { margin-top: -7px; }
+  .sx-dot-simple { margin-top: 7px; z-index: 2; }
+  .sx-dot-simple .sx-mk { height: 11px; width: 11px; }
+  .sx-dot::before { content: ''; inset: -8px; position: absolute; }
+  .sx-tfill[data-tip] { position: relative; }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after {
+    background: #f8fafc;
+    border-radius: 6px;
+    bottom: calc(100% + 8px);
+    color: #0d182a;
+    content: attr(data-tip);
+    font-size: .7rem;
+    font-weight: 650;
+    left: 50%;
+    padding: .3rem .5rem;
+    pointer-events: none;
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .sx-dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .sx-note { color: #91a2bb; font-size: .7rem; margin: .7rem 0 0; }
+  .sx-tokens { border-top: 1px solid var(--map-line); margin-top: 1.3rem; padding-top: 1.1rem; }
+  .sx-sub { color: #dbe3ff; font-size: .7rem; font-weight: 750; letter-spacing: .12em; margin: 0 0 .8rem; text-transform: uppercase; }
+  .sx-trow { align-items: center; display: grid; gap: .8rem; grid-template-columns: 8.5rem 1fr; margin-bottom: .55rem; }
+  .sx-tbars { display: grid; gap: 2px; }
+  .sx-tbar { align-items: center; display: flex; gap: .5rem; height: 12px; }
+  .sx-tfill { border-radius: 0 4px 4px 0; display: block; height: 100%; min-width: 2px; }
+  .sx-tfill-simple { background: var(--c-simple); }
+  .sx-tfill-c4 { background: var(--c-c4); }
+  .sx-tfill-inflated { background: repeating-linear-gradient(135deg, var(--c-c4) 0 5px, rgba(217, 130, 63, .45) 5px 8px); }
+  .sx-tval { color: var(--map-muted); flex: none; font-size: .68rem; font-variant-numeric: tabular-nums; }
+  .sx-tval sup { color: #fff; }
+  .sx-legend-small { margin: .9rem 0 0; }
+  .sx-sw { border-radius: 2px; display: inline-block; height: 10px; width: 18px; }
+  @media (max-width: 560px) {
+    .sx-prow, .sx-trow { grid-template-columns: 5.6rem 1fr 2.4rem; gap: .5rem; }
+    .sx-trow { grid-template-columns: 5.6rem 1fr; }
+  }
+</style>

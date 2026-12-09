@@ -1,0 +1,60 @@
+---
+// Saints story system, figure 2: seven systems in three weeks.
+// Source: sop_versions/README.md and the round reports. Tokens are per story.
+const systems = [
+  { date: 'Nov 19', name: 'Classic', move: 'base', what: 'Research, story spine, outline, one draft, claim ledger, accuracy and Orthodox reviews.', tokens: 'not metered', result: 'Wrote the scheduled batch. 12.4 / 16.' },
+  { date: 'Dec 6', name: 'Gates', move: 'more', what: 'Sentence-level background tags, a 15% background cap, exact source anchors, scoped repairs.', tokens: '~700k', result: 'Too strict. Lost the blind reads. Retired.' },
+  { date: 'Dec 7', name: 'Draft3', move: 'less', what: 'Three free drafts, a blind pick, one revision. No outline.', tokens: 'lower', result: 'Won 2 of 3, but skipped required steps.' },
+  { date: 'Dec 7', name: 'Classic3, rev 1 to 4', move: 'more', what: 'Full Classic with Draft3 drafting, then held-payoff gates and phrase blockers.', tokens: '500k to 650k', result: 'Rev 1 beat scheduled on 2 of 3. Rev 2 and 3 lost interest.' },
+  { date: 'Dec 7', name: 'Classic4', move: 'more', what: 'A strong final edit that cuts restatement, with looser checkers.', tokens: '600k to 650k+', result: '3 wins, 3 losses against the scheduled scripts.' },
+  { date: 'Dec 8', name: 'Classic4 + examples', move: 'examples', what: 'Best-video excerpts and a scene-first opening, inside the full pipeline.', tokens: '~600k', result: '13 to 14. Still lost to scheduled on one story.' },
+  { date: 'Dec 8', name: 'Simple', move: 'less', what: 'One writer that rereads and revises, the same examples, one independent check.', tokens: '~106k', result: '14.2 / 16. First place in 13 of 18 reads.', win: true },
+];
+const moves = {
+  base: 'Starting point',
+  more: 'Added control',
+  less: 'Removed control',
+  examples: 'Added examples',
+};
+---
+<figure class="system-map sx-evo" aria-labelledby="sx-evo-cap">
+  <figcaption id="sx-evo-cap">
+    <span class="map-kicker">Nov 19 to Dec 8, 2026</span>
+    <strong>Seven systems in three weeks</strong>
+    <span>Each version tried to fix the last one's weak spot. The rule-heavy versions lost interest; the biggest gain came when stages came out and examples went in.</span>
+  </figcaption>
+
+  <ol class="sx-evo-list">
+    {systems.map((s) => (
+      <li class:list={['sx-evo-item', { 'sx-evo-win': s.win }]}>
+        <div class="sx-evo-when">
+          <span class="map-index">{s.date}</span>
+          <h3>{s.name}</h3>
+          <span class={`sx-move sx-move-${s.move}`}>{moves[s.move]}</span>
+        </div>
+        <p class="sx-evo-what">{s.what}</p>
+        <div class="sx-evo-out">
+          <span class="sx-evo-tok">{s.tokens}</span>
+          <p>{s.result}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .sx-evo-list { list-style: none; margin: 0; padding: 0; }
+  .sx-evo-item { border-top: 1px solid var(--map-line); display: grid; gap: 1rem; grid-template-columns: 1.1fr 1.6fr 1.3fr; padding: .9rem 0; }
+  .sx-evo-when h3 { color: var(--map-bright); font-size: .92rem; line-height: 1.3; margin: .25rem 0 .35rem; }
+  .sx-move { border: 1px solid var(--map-line); border-radius: 999px; color: var(--map-muted); display: inline-block; font-size: .62rem; font-weight: 700; letter-spacing: .06em; padding: .12rem .5rem; text-transform: uppercase; }
+  .sx-move-more::before { content: '+ '; }
+  .sx-move-less::before { content: '\2212  '; }
+  .sx-move-less, .sx-move-examples { border-color: #5c918c; color: var(--map-accent); }
+  .sx-evo-what, .sx-evo-out p { color: var(--map-muted); font-size: .78rem; line-height: 1.5; margin: 0; }
+  .sx-evo-tok { color: #dbe3ff; display: block; font-size: .62rem; font-weight: 750; letter-spacing: .1em; margin-bottom: .25rem; text-transform: uppercase; }
+  .sx-evo-win { background: rgba(25, 63, 67, .55); border: 1px solid #5c918c; border-radius: 9px; padding: .9rem; }
+  .sx-evo-win h3, .sx-evo-win .sx-evo-out p { color: var(--map-accent); }
+  @media (max-width: 640px) {
+    .sx-evo-item { gap: .5rem; grid-template-columns: 1fr; }
+  }
+</style>

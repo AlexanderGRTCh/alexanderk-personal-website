@@ -1,0 +1,40 @@
+---
+// Saints story system: lessons, numbered for skimming.
+const lessons = [
+  { t: 'Start simple. Add a stage only when a test shows it helps.', d: 'I added stages because they sounded rigorous, then measured them losing. Treat every stage as a hypothesis with a token price.' },
+  { t: 'Put control where the work is pass or fail.', d: 'Code should own ordering, budgets and correctness checks. Creative quality is not pass or fail, and gates on it became objectives the writer optimised against. A result about these pipelines, not a law about control.' },
+  { t: 'Examples beat rules.', d: 'Use fixed few-shot exemplars, not rotated ones, so the input distribution stays stable. Give the writer the same few good examples every time, labelled "learn the pacing, never copy facts", and check for copied phrases. Show weak examples to judges, not writers.' },
+  { t: 'Let the writer reread its own work as a viewer.', d: 'One self-refine turn in the same session was cheaper and better than separate first-listen reviewers and an editor.' },
+  { t: 'Keep checks for what must not fail, and make them honest.', d: 'Block only real errors, write down which rules are loose, and make verdict handling fail closed: a "no" never passes silently.' },
+  { t: 'Measure the evaluator before trusting it.', d: 'LLM judges showed about 2 points of inter-panel variance and can favour model-written text. Use blind, shuffled, multi-reader panels with calibration anchors, then validate against real viewer data.' },
+  { t: 'Count tokens per stage from day one.', d: 'Per-call accounting showed the pipeline spent most of its budget on reviews and rechecks.' },
+  { t: 'Log why agents decide, not only what they output.', d: 'A short decision log made failures explainable without rereading every transcript.' },
+  { t: 'Guard the machine, not just the model.', d: 'Concurrency limits, hidden processes and cleanup checks matter. A leaked process tree cost a failed run and an afternoon.' },
+];
+---
+<ol class="sx-lessons">
+  {lessons.map((l, i) => (
+    <li>
+      <span class="sx-ln" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <div>
+        <strong>{l.t}</strong>
+        <p>{l.d}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .sx-lessons { display: grid; gap: 0; list-style: none; margin: 1.2rem 0 2rem; padding: 0; }
+  .sx-lessons li { border-top: 1px solid #d5dce8; display: grid; gap: 1rem; grid-template-columns: 2.2rem 1fr; margin: 0; padding: .85rem 0; }
+  .sx-lessons li:last-child { border-bottom: 1px solid #d5dce8; }
+  .sx-ln { color: #6366f1; font-size: .78rem; font-variant-numeric: tabular-nums; font-weight: 750; letter-spacing: .08em; padding-top: .2rem; }
+  .sx-lessons strong { color: #111827; display: block; font-size: 1rem; line-height: 1.4; }
+  .sx-lessons p { color: #526075; font-size: .9rem; line-height: 1.6; margin: .25rem 0 0; }
+  @media (prefers-color-scheme: dark) {
+    .sx-lessons li, .sx-lessons li:last-child { border-color: #40506b; }
+    .sx-ln { color: #a5b4fc; }
+    .sx-lessons strong { color: #f1f5f9; }
+    .sx-lessons p { color: #b6c2d5; }
+  }
+</style>

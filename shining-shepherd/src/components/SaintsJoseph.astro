@@ -1,0 +1,75 @@
+---
+// Saints story system, figure 4: Joseph opening, scheduled script against Simple.
+// Hook scores are per reader (listener, editor, commissioner), 0 to 4, on the first 75 words only.
+const versions = [
+  {
+    tag: 'Scheduled script',
+    total: '12.0',
+    hooks: [3, 3, 3],
+    text: 'Joseph has decided to release Mary quietly from their betrothal. She is expecting a child. They have not yet come together as husband and wife, and he knows the child is not his. He also knows that what he does next could expose her to public shame.',
+    mark: 'He has found a way to spare her that.',
+    after: 'Then, before he carries out his decision, he falls asleep.',
+    verdict: 'The listener predicted a casual viewer would click away at the marked line. The ancestry section after it delays the decision.',
+  },
+  {
+    tag: 'Simple',
+    total: '14.7',
+    hooks: [4, 3, 3],
+    accent: true,
+    text: 'Joseph was preparing to part from Mary when an angel came to him in a dream. Mary was expecting a child. They had not come together, and Joseph intended to end their betrothal quietly rather than put her to public shame. He was still considering the separation. Now the angel was asking him to do what his plan had ruled out: take Mary as his wife.',
+    verdict: 'The conflict arrives in the first sentence. All three readers said they would watch to the end.',
+  },
+];
+const readers = ['Listener', 'Editor', 'Commissioner'];
+---
+<figure class="system-map sx-joseph" aria-labelledby="sx-joseph-cap">
+  <figcaption id="sx-joseph-cap">
+    <span class="map-kicker">Same sources, different opening</span>
+    <strong>The first 30 seconds of Joseph</strong>
+  </figcaption>
+
+  <div class="sx-jgrid">
+    {versions.map((v) => (
+      <section class:list={['sx-jcard', { 'sx-jcard-accent': v.accent }]}>
+        <header>
+          <span class="sx-jtag">{v.tag}</span>
+          <span class="sx-jtotal"><b>{v.total}</b> / 16</span>
+        </header>
+        <blockquote>
+          {v.text}{v.mark && <> <mark>{v.mark}</mark> {v.after}</>}
+        </blockquote>
+        <div class="sx-jhooks" aria-label={`Hook scores: ${v.hooks.map((h, i) => `${readers[i]} ${h} of 4`).join(', ')}`}>
+          {v.hooks.map((h, i) => (
+            <span class="sx-jhook">
+              <span class="sx-jpips" aria-hidden="true">{[0, 1, 2, 3].map((p) => <i class:list={{ on: p < h }}></i>)}</span>
+              <small>{readers[i]} {h}/4</small>
+            </span>
+          ))}
+        </div>
+        <p>{v.verdict}</p>
+      </section>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .sx-jgrid { display: grid; gap: .8rem; grid-template-columns: 1fr 1fr; }
+  .sx-jcard { background: rgba(19, 34, 57, .92); border: 1px solid var(--map-line); border-radius: 10px; display: flex; flex-direction: column; gap: .75rem; padding: 1rem; }
+  .sx-jcard-accent { background: rgba(25, 63, 67, .82); border-color: #5c918c; }
+  .sx-jcard header { align-items: baseline; display: flex; justify-content: space-between; }
+  .sx-jtag { color: #dbe3ff; font-size: .68rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+  .sx-jcard-accent .sx-jtag, .sx-jcard-accent .sx-jtotal b { color: var(--map-accent); }
+  .sx-jtotal { color: var(--map-muted); font-size: .78rem; }
+  .sx-jtotal b { color: #fff; font-size: 1.15rem; }
+  .sx-jcard blockquote { background: none; border: 0; color: #e6edf7; font-family: Georgia, 'Times New Roman', serif; font-size: .92rem; line-height: 1.6; margin: 0; padding: 0; }
+  .sx-jcard mark { background: rgba(217, 130, 63, .28); border-bottom: 2px solid #d9823f; color: #fff; padding: 0 .1rem; }
+  .sx-jhooks { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: auto; }
+  .sx-jhook { display: grid; gap: .25rem; }
+  .sx-jpips { display: flex; gap: 3px; }
+  .sx-jpips i { background: rgba(145, 162, 187, .25); border-radius: 2px; height: 6px; width: 16px; }
+  .sx-jpips i.on { background: #dbe3ff; }
+  .sx-jcard-accent .sx-jpips i.on { background: var(--map-accent); }
+  .sx-jhook small { color: #91a2bb; font-size: .64rem; }
+  .sx-jcard p { color: var(--map-muted); font-size: .76rem; line-height: 1.5; margin: 0; }
+  @media (max-width: 640px) { .sx-jgrid { grid-template-columns: 1fr; } }
+</style>

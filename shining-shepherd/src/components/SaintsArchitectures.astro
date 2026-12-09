@@ -1,0 +1,66 @@
+---
+// Saints story system: the three orchestration styles tried, Nov 19 to Dec 8, 2026.
+const styles = [
+  {
+    tag: 'Agent-led',
+    eng: 'Agent as orchestrator',
+    who: 'An agent reads written SOP files and runs every step itself.',
+    good: 'Flexible. Cheap to change: edit a document.',
+    bad: 'Hard to audit. Steps can drift or be skipped, and cost is not metered.',
+    systems: 'Classic',
+  },
+  {
+    tag: 'Scripted',
+    eng: 'Deterministic pipeline, models as functions',
+    who: 'Python code calls each model in a fixed order, with gates, retries and a token cap.',
+    good: 'Every call logged. No skipped step. Fail-closed checks.',
+    bad: 'Each gate became a rule the writer optimised against. Cost grew with every stage.',
+    systems: 'Gates, Classic3, Classic4',
+  },
+  {
+    tag: 'Hybrid',
+    eng: 'Deterministic control plane, agentic creative loop',
+    who: 'Code owns order, budget, checks and lock. Inside one step, a single agent writes, rereads and revises freely.',
+    good: 'Auditable where it matters, free where the work is creative.',
+    bad: 'Quality depends on the writer and the examples, so both must be chosen and measured.',
+    systems: 'Simple',
+    accent: true,
+  },
+];
+---
+<figure class="system-map sx-arch" aria-labelledby="sx-arch-cap">
+  <figcaption id="sx-arch-cap">
+    <span class="map-kicker">Where control lives</span>
+    <strong>Three ways to run the same writing job</strong>
+    <span>I tried an agent following documents, then code controlling every model call, and kept the split that put each kind of control where it helped.</span>
+  </figcaption>
+
+  <div class="sx-arch-grid">
+    {styles.map((s, i) => (
+      <section class:list={['sx-arch-card', { 'sx-arch-accent': s.accent }]}>
+        <span class="map-index">{String(i + 1).padStart(2, '0')} · {s.tag}</span>
+        <strong>{s.eng}</strong>
+        <p>{s.who}</p>
+        <dl>
+          <dt>Strength</dt><dd>{s.good}</dd>
+          <dt>Cost</dt><dd>{s.bad}</dd>
+          <dt>Systems</dt><dd>{s.systems}</dd>
+        </dl>
+      </section>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .sx-arch-grid { display: grid; gap: .7rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sx-arch-card { background: rgba(19, 34, 57, .92); border: 1px solid var(--map-line); border-radius: 10px; min-width: 0; padding: 1rem; }
+  .sx-arch-accent { background: rgba(25, 63, 67, .82); border-color: #5c918c; }
+  .sx-arch-card strong { color: #fff; display: block; font-size: .92rem; line-height: 1.3; margin: .45rem 0 .5rem; }
+  .sx-arch-accent strong { color: var(--map-accent); }
+  .sx-arch-card p { color: var(--map-muted); font-size: .78rem; line-height: 1.5; margin: 0; }
+  .sx-arch-card dl { border-top: 1px solid rgba(82, 100, 127, .65); margin: .8rem 0 0; padding-top: .7rem; }
+  .sx-arch-card dt { color: #dbe3ff; font-size: .6rem; font-weight: 750; letter-spacing: .1em; margin-top: .55rem; text-transform: uppercase; }
+  .sx-arch-card dt:first-child { margin-top: 0; }
+  .sx-arch-card dd { color: var(--map-muted); font-size: .74rem; line-height: 1.45; margin: .15rem 0 0; }
+  @media (max-width: 680px) { .sx-arch-grid { grid-template-columns: 1fr; } }
+</style>

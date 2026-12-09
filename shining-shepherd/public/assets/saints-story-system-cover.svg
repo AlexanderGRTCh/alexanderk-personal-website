@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Fewer stages, better stories</title>
+  <desc id="desc">A ten-stage story pipeline compared with a four-step system. The four-step system scored 14.2 of 16 with about 106 thousand tokens per story; the pipeline scored 13.3 with about 600 thousand per clean run.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1729"/><stop offset="1" stop-color="#17264d"/></linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#8090b0" stroke-opacity=".08"/></pattern>
+  </defs>
+  <rect width="1200" height="640" rx="22" fill="url(#bg)"/>
+  <rect width="1200" height="640" rx="22" fill="url(#grid)"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="64" y="70" font-size="17" font-weight="700" letter-spacing="3" fill="#9ca9ff">AGENTIC WORKFLOWS · EVALUATION · TOKEN COST</text>
+    <text x="62" y="151" font-size="66" font-weight="650" letter-spacing="-2" fill="#fff">Fewer stages, better stories</text>
+    <text x="64" y="194" font-size="23" fill="#c7d3e5">Seven AI writing systems, one blind panel, and the version that won</text>
+
+    <text x="64" y="282" font-size="13" font-weight="700" letter-spacing="2" fill="#9ca9ff">10-STAGE PIPELINE</text>
+    <g fill="#172a47" stroke="#536987">
+      <rect x="64" y="298" width="92" height="46" rx="8"/><rect x="166" y="298" width="92" height="46" rx="8"/>
+      <rect x="268" y="298" width="92" height="46" rx="8"/><rect x="370" y="298" width="92" height="46" rx="8"/>
+      <rect x="472" y="298" width="92" height="46" rx="8"/><rect x="574" y="298" width="92" height="46" rx="8"/>
+      <rect x="676" y="298" width="92" height="46" rx="8"/><rect x="778" y="298" width="92" height="46" rx="8"/>
+      <rect x="880" y="298" width="92" height="46" rx="8"/><rect x="982" y="298" width="92" height="46" rx="8" stroke-dasharray="5 5"/>
+    </g>
+    <g font-size="13" fill="#b8c5d9" text-anchor="middle">
+      <text x="110" y="326">Research</text><text x="212" y="326">Spine</text><text x="314" y="326">Outline</text>
+      <text x="416" y="326">3 drafts</text><text x="518" y="326">Pick</text><text x="620" y="326">Ledger</text>
+      <text x="722" y="326">4 reviews</text><text x="824" y="326">Edit</text><text x="926" y="326">Recheck</text>
+      <text x="1028" y="326">Lock</text>
+    </g>
+    <text x="64" y="378" font-size="17" fill="#91a2bb">13.3 / 16 · about 600k tokens per clean run · hit its budget cap before the final checks</text>
+
+    <text x="64" y="452" font-size="13" font-weight="700" letter-spacing="2" fill="#86e8c4">SIMPLE</text>
+    <g fill="#173f40" stroke="#65a197">
+      <rect x="64" y="468" width="200" height="46" rx="8"/><rect x="276" y="468" width="200" height="46" rx="8"/>
+      <rect x="488" y="468" width="200" height="46" rx="8"/><rect x="700" y="468" width="200" height="46" rx="8"/>
+    </g>
+    <g font-size="14" fill="#fff" text-anchor="middle">
+      <text x="164" y="497">Research + examples</text><text x="376" y="497">Write, reread, revise</text>
+      <text x="588" y="497">Fact + theology check</text><text x="800" y="497">Lock</text>
+    </g>
+    <text x="64" y="552" font-size="17" fill="#c7d3e5"><tspan fill="#86e8c4" font-weight="700">14.2 / 16</tspan> · about 106k tokens per story · 13 of 18 first-place votes</text>
+  </g>
+</svg>

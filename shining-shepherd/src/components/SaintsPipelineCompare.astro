@@ -1,0 +1,89 @@
+---
+// Saints story system, figure 1: the ten-stage pipeline against the four-step Simple system.
+// Numbers from round34/REPORT-ALL6.md. Clean Classic4 run is about 600k tokens.
+const pipeline = [
+  'Research packet', 'Story spine', 'Outline', 'Three drafts', 'Blind pick',
+  'Claim ledger', 'Four reviews', 'Final edit', 'Span rechecks', 'Lock',
+];
+const simple = [
+  { name: 'Research + 3 examples', note: 'Same admitted sources. Three fixed excerpts from the best-retained videos.' },
+  { name: 'Write, reread, revise', note: 'One writer drafts, rereads as a first-time viewer, then revises.' },
+  { name: 'Fact + theology check', note: 'One independent check. Blocks real errors only.' },
+  { name: 'Lock', note: 'Local checks for the call to action, copied phrases and the opening.' },
+];
+---
+<figure class="system-map sx-compare" aria-labelledby="sx-compare-cap">
+  <figcaption id="sx-compare-cap">
+    <span class="map-kicker">The two systems</span>
+    <strong>Ten stages against four</strong>
+    <span>Same sources, same six stories, same blind panel. Both run on a deterministic Python runner; the shorter path scored higher and used about a sixth of the tokens of a clean pipeline run.</span>
+  </figcaption>
+
+  <div class="sx-row">
+    <div class="sx-row-head">
+      <span class="sx-tag">Classic4 pipeline</span>
+      <span class="sx-stat"><b>13.3</b> / 16</span>
+      <span class="sx-stat"><b>~600k</b> tokens per clean run</span>
+    </div>
+    <ol class="sx-chain sx-chain-long">
+      {pipeline.map((step, i) => (
+        <li class:list={['sx-step', { 'sx-step-cut': i >= pipeline.length - 3 }]}>
+          <span class="map-index">{String(i + 1).padStart(2, '0')}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="sx-foot">Every test run hit its 650k token cap before finishing the last stages, shown dashed.</p>
+  </div>
+
+  <div class="sx-row sx-row-simple">
+    <div class="sx-row-head">
+      <span class="sx-tag sx-tag-accent">Simple</span>
+      <span class="sx-stat"><b>14.2</b> / 16</span>
+      <span class="sx-stat"><b>~106k</b> tokens per story</span>
+    </div>
+    <ol class="sx-chain sx-chain-short">
+      {simple.map((step, i) => (
+        <li class="sx-step sx-step-accent">
+          <span class="map-index">{String(i + 1).padStart(2, '0')}</span>
+          <strong>{step.name}</strong>
+          <small>{step.note}</small>
+        </li>
+      ))}
+    </ol>
+    <p class="sx-foot">Finished all six stories with no holds and one fix turn in total. For production I added a separate Orthodox review; its cost is not in these numbers.</p>
+  </div>
+</figure>
+
+<style>
+  .sx-row { border-top: 1px solid var(--map-line); padding: 1.1rem 0 .4rem; }
+  .sx-row-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-bottom: .8rem; }
+  .sx-tag { color: #dbe3ff; font-size: .7rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+  .sx-tag-accent { color: var(--map-accent); }
+  .sx-stat { color: var(--map-muted); font-size: .8rem; }
+  .sx-stat b { color: #fff; font-size: 1.05rem; }
+  .sx-row-simple .sx-stat b { color: var(--map-accent); }
+  .sx-chain { display: grid; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+  .sx-chain-long { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sx-chain-short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+  .sx-step {
+    background: rgba(19, 34, 57, .92);
+    border: 1px solid var(--map-line);
+    border-radius: 8px;
+    color: var(--map-muted);
+    font-size: .74rem;
+    line-height: 1.35;
+    min-width: 0;
+    padding: .55rem .6rem;
+  }
+  .sx-step .map-index { display: block; font-size: .6rem; margin-bottom: .2rem; }
+  .sx-step-cut { border-style: dashed; opacity: .7; }
+  .sx-step-accent { background: rgba(25, 63, 67, .82); border-color: #5c918c; padding: .75rem; }
+  .sx-step-accent strong { color: var(--map-accent); display: block; font-size: .86rem; }
+  .sx-step-accent small { color: var(--map-muted); display: block; font-size: .7rem; line-height: 1.45; margin-top: .35rem; }
+  .sx-foot { color: #91a2bb; font-size: .72rem; margin: .7rem 0 0; }
+  @media (max-width: 640px) {
+    .sx-chain-long { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sx-chain-short { grid-template-columns: 1fr 1fr; }
+  }
+</style>
