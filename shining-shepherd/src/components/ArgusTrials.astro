@@ -6,7 +6,7 @@ const {diversion} = Astro.props;
 const trials = [
   ['folder','Fake folder','Divert a search','M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18'],
   ['document','Changed file','Spot an edit','M5 3h9l5 5v13H5Z M14 3v6h5 M9 13h6 M9 17h4'],
-  ['customers','Customer list','Spot an extra name','M4 6C4 2 20 2 20 6S4 10 4 6V18C4 22 20 22 20 18V6 M4 12C4 16 20 16 20 12'],
+  ['customers','Customer list','Catch a copy','M4 6C4 2 20 2 20 6S4 10 4 6V18C4 22 20 22 20 18V6 M4 12C4 16 20 16 20 12'],
   ['draft','Email draft','Trace a copy','M9 8h11v13H9Z M5 16H4V3h11v1 M12 12h5 M12 16h3'],
 ];
 ---
@@ -57,14 +57,14 @@ const trials = [
     <p class="ax-insight"><strong>Who changed it?</strong> The comparison tells you what changed. To investigate who did it, look for a write to the same file in the system’s activity logs between the last matching check and the warning. If those logs exist, they may identify an account or program. The warning alone can’t identify an attacker.</p>
   </div>
   <div role="tabpanel" aria-labelledby="trial-customers" id="panel-customers" hidden>
-    <h3 class="ax-question">Did someone copy the entire customer list?</h3>
-    <p>Your shop keeps a customer list. Each row has a name, a customer number and a newsletter preference. Alex and Sam signed up. You added a fake customer, number <strong>3</strong>, who never signed up.</p>
-    <p class="ax-tryline"><strong>Try it.</strong> Start with the mailing list. Choose <strong>Copy all customers</strong> to simulate the intruder taking every row. Watch for number 3.</p>
+    <h3 class="ax-question">Could an intruder steal your customer list through the newsletter?</h3>
+    <p>Every Friday, your shop sends a list of subscribers to its newsletter service. An intruder takes over that task. They tell the agent to copy <strong>every customer’s name and account number</strong> into the file so they can send it to themselves.</p>
+    <p class="ax-tryline"><strong>Why plant a fake customer?</strong> Real customers can sign up at any time. You create a fake account called <strong>Test customer</strong> and keep it off the mailing list. If Argus spots its number, <strong>3</strong>, in Friday’s file, you know the agent copied more than you allowed.</p>
     <div class="ax-example">
-      <div class="ax-actions" role="group" aria-label="Choose which customer records the agent collects">
-        <button type="button" data-query="regular" aria-pressed="true">Subscribers only</button>
-        <button type="button" data-query="all" aria-pressed="false">Copy all customers</button>
-        <button type="button" data-query="backup" aria-pressed="false">Full backup</button>
+      <p><strong>Who belongs in Friday’s file?</strong> Only Alex and Sam. Choose <strong>Simulate the attack</strong> to see what the intruder adds.</p>
+      <div class="ax-actions" role="group" aria-label="Compare the usual newsletter with the intruder’s copy">
+        <button type="button" data-query="regular" aria-pressed="true">Normal newsletter</button>
+        <button type="button" data-query="all" aria-pressed="false">Simulate the attack</button>
       </div>
       <table class="ax-rows">
         <caption data-list-title>Names on the mailing list</caption>
@@ -75,7 +75,12 @@ const trials = [
         <div><span data-trip-label></span><h3 data-trip-result></h3></div><p data-trip-note></p>
       </div>
     </div>
-    <p class="ax-insight"><strong>How the check works.</strong> Argus looks for the planted customer number in the rows returned to it. A match shows the copy included a customer outside the mailing list. Choose “Full backup” to see a legitimate reason for the same match.</p>
+    <p class="ax-insight"><strong>What can you do with that warning?</strong> Hold the file before it goes out. Check whose details it contains, who requested it and where it was going. Argus only checks the list you give it. It cannot stop a transfer or detect a copy that leaves out the fake account.</p>
+    <details class="ax-details" data-backup-example>
+      <summary>What if someone copies the list for a backup?</summary>
+      <p>A backup you approved should include every customer. Argus still finds number 3, but you expect it there. An attacker could also call a stolen copy a backup. Check the schedule, account and destination before trusting it.</p>
+      <div class="ax-actions"><button type="button" data-query="backup" aria-pressed="false">Compare with an approved backup</button></div>
+    </details>
   </div>
   <div role="tabpanel" aria-labelledby="trial-draft" id="panel-draft" hidden>
     <h3 class="ax-question">How can you tell where copied text came from?</h3>
@@ -137,8 +142,8 @@ const trials = [
   });
   // Keep old review links useful without recording the visitor's choices.
   function legacyLink() {
-    if (location.hash === '#copies') {
-      selectTab(tabs[3], false);
+    if (location.hash === '#copies' || location.hash === '#customers') {
+      selectTab(tabs[location.hash === '#customers' ? 2 : 3], false);
       root.scrollIntoView({block:'start'});
     }
   }
@@ -195,7 +200,7 @@ const trials = [
   function report(kind) {
     const backup = kind === 'backup';
     const selected = kind === 'regular' ? rows.filter(r => r[2] === 'Yes') : rows;
-    get('list-title').textContent = backup ? 'Names in the full backup' : kind === 'regular' ? 'Names on the mailing list' : 'Names in the intruder’s copy';
+    get('list-title').textContent = backup ? 'What the approved backup contains' : kind === 'regular' ? 'What the agent normally copies' : 'What the intruder copied for Friday’s file';
     const hit = selected.some(r => r[0] === 3);
     get('rowset').replaceChildren(...selected.map(row => {
       const tr = document.createElement('tr');
@@ -205,11 +210,11 @@ const trials = [
     }));
     queries.forEach(btn => btn.setAttribute('aria-pressed',String(kind === btn.dataset.query)));
     get('trip-result').closest('[data-tone]').dataset.tone = !hit ? 'quiet' : backup ? 'expected' : 'review';
-    get('trip-label').textContent = selected.length + ' records' + (hit ? ' · 1 decoy' : '');
-    get('trip-result').textContent = !hit ? 'Subscribers only' : backup ? 'Expected in a backup' : 'Extra customer found';
-    get('trip-note').textContent = !hit ? 'Argus checked the customer numbers in this list. It found 1 and 2. Number 3 stayed out, as expected.' :
-      backup ? 'Argus found number 3 again. A backup should contain every row. Confirm someone authorised this backup and check where it went.' :
-      'Argus found number 3 in the copy. A list of subscribers would never include that number. Check who requested this list and where it went.';
+    get('trip-label').textContent = backup ? 'Approved backup' : hit ? 'Newsletter · Warning' : 'Newsletter · No warning';
+    get('trip-result').textContent = !hit ? 'Only Alex and Sam' : backup ? 'All three belong here' : 'The fake account is in the file';
+    get('trip-note').textContent = !hit ? 'Both customers signed up. Argus checked their numbers against the fake account’s number, 3. Neither matched.' :
+      backup ? 'This time you asked for a copy of every account. Finding number 3 is normal. The demo assumes you already verified the backup.' :
+      'Argus found number 3. That account never subscribed. In a real shop, other customers who never signed up could have been copied too. A mistake could also cause this warning.';
   }
   queries.forEach(btn => btn.addEventListener('click', () => report(btn.dataset.query)));
   report('regular');
