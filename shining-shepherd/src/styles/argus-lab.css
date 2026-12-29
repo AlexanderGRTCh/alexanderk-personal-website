@@ -63,6 +63,17 @@
 .ax-stepper a{margin-left:auto}
 @media(max-width:520px){.ax-stepper{gap:.7rem;font-size:.9rem}.ax-stepper button{flex:auto}.ax-stepper a{width:100%;text-align:center;padding-top:.35rem}.ax-chapters{gap:.55rem 1.5rem}}
 @media (scripting:none){.ax-trials{display:none}}
+.ax-tryline{font-size:1rem;max-width:76ch;margin-top:.85rem;border-left:3px solid var(--violet);padding-left:.9rem}
+.ax-rows caption{text-align:left;font-weight:650;font-size:1rem;color:var(--ink);padding-bottom:.55rem}
+.ax-audit{margin:1.4rem 0 0;font-size:1rem}
+.ax-audit h4{font-size:1.17rem;margin-bottom:.45rem}
+.ax-audit ol{margin-top:.9rem;border-radius:.65rem;background:var(--paper);border:1px solid var(--rule)}
+.ax-audit li{display:grid;grid-template-columns:5rem 1fr;gap:.7rem;align-items:baseline;padding:.85rem 1rem;line-height:1.5}
+.ax-audit li+li{border-top:1px solid var(--rule)}
+.ax-audit time{font:600 .9rem/1.4 Consolas,monospace;color:var(--violet)}
+.ax-audit li:nth-child(2){box-shadow:inset 3px 0 #db922b}
+.ax-audit .ax-caption{margin-top:.6rem}
+@media(max-width:540px){.ax-audit li{grid-template-columns:1fr;gap:.25rem;padding:.75rem .85rem}}
 .ax-perf{border:1px solid var(--rule);border-radius:1rem;overflow:hidden;margin-top:1.55rem}
 .ax-perf-row{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;align-items:center;padding:1.17rem 1.35rem;gap:1rem}
 .ax-perf-row+.ax-perf-row{border-top:1px solid var(--rule)}
@@ -105,3 +116,13 @@
  .ax-metrics b{font-size:1.35rem}.ax-key{column-gap:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.argus .ax-hero img{animation:none}}
+
+.ax-routes{margin:1.65rem 0 .8rem;border-top:1px solid var(--rule)}
+.ax-routes>div{display:grid;grid-template-columns:22% minmax(0,1fr);gap:.55rem 1rem;padding:1.35rem 0;border-bottom:1px solid var(--rule)}
+.ax-routes h3{grid-row:span 2;font-size:1.13rem;line-height:1.5}
+.ax-routes ol{display:flex;flex-wrap:wrap;gap:.38rem;counter-reset:folder}
+.ax-routes li{display:flex;align-items:center;gap:.42rem;background:var(--panel);padding:.32rem .62rem;border-radius:.4rem;font-size:.93rem;counter-increment:folder}
+.ax-routes li::before{content:counter(folder);font:600 .85rem/1.4 Consolas,monospace;color:var(--violet)}
+.ax-routes li:first-child{box-shadow:inset 0 0 0 1px var(--violet)}
+.ax-routes p{font-size:1rem;line-height:1.55}
+@media(max-width:720px){.ax-routes>div{grid-template-columns:1fr}.ax-routes h3{grid-row:auto}}

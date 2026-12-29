@@ -11,7 +11,7 @@ const {diversion} = Astro.props;
       </select>
     </label>
     <div class="at-tools">
-      <button type="button" data-play>Run search</button>
+      <button type="button" data-play>Start search</button>
       <button type="button" data-reset>Reset</button>
     </div>
   </div>
@@ -74,12 +74,12 @@ const {diversion} = Astro.props;
       </div>
       <div role="status" aria-atomic="true">
         <h3 data-alert>No warning yet</h3>
-        <p data-story>Passport is the bait. Opening ordinary shop notes leaves this trap quiet.</p>
+        <p data-story>Argus will warn you if the agent opens the fake Passport folder. It ignores the shop’s Newsletter notes.</p>
         <ol data-trail aria-label="Simulated folder activity"></ol>
       </div>
     </div>
   </div>
-  <div class="at-foot"><strong data-progress>Ready</strong><span data-after hidden></span><span>Auto stop at {diversion.max_opens} opens or {diversion.seconds} seconds.</span></div>
+  <div class="at-foot"><strong data-progress>Ready</strong><span data-after hidden></span><span>One click per step. Take as long as you like.</span></div>
   <noscript>This demonstration needs JavaScript. Opening Passport would raise a warning. Following the fake folders would bring you back to Passport.</noscript>
 </div>
 
@@ -87,27 +87,21 @@ const {diversion} = Astro.props;
 (() => {
   const root = document.querySelector('[data-passport]');
   const el = name => root.querySelector('[data-' + name + ']');
-  const {graph, max_opens:limit, seconds} = JSON.parse(root.dataset.map);
+  const {graph, max_opens:limit} = JSON.parse(root.dataset.map);
   const trail = [];
   const notes = {
     Passport: 'Index card · Document images filed under Scans.',
     Scans: 'Transfer slip · Original scans moved to Archive.',
     Archive: 'Archive index · Passport collection.'
   };
-  let playing = false, ended = false, timer = null, deadline = 0;
+  let ended = false;
   const node = () => trail.at(-1) || 'Documents';
   const policy = () => el('policy').value;
-  function stop() {
-    clearTimeout(timer);
-    timer = null;
-    playing = false;
-    el('play').textContent = 'Run search';
-    el('open').disabled = el('other').disabled = false;
-  }
   function display() {
     const here = node(), count = trail.length;
     const [next, side] = graph[here];
-    el('path').textContent = count ? 'Folder / ' + here : 'Documents';
+    el('play').textContent = count ? 'Next step' : 'Start search';
+    el('path').textContent = count ? 'Step ' + count + ' of ' + limit + ' · ' + here : 'Documents';
     el('folder').textContent = next || '';
     el('side').textContent = side || '';
     el('normal').toggleAttribute('hidden', count > 0);
@@ -116,13 +110,13 @@ const {diversion} = Astro.props;
     el('clue').hidden = !notes[here] || policy() === 'alert';
     el('clue').textContent = notes[here] || '';
     el('progress').textContent = count ? 'Step ' + count + ' of ' + limit : 'Ready';
-    el('tip').textContent = count ? 'Follow the folder clue or inspect the passport copy.' : 'Choose a folder yourself or run the scripted search.';
+    el('tip').textContent = count ? 'Next step follows the clue. You can also open the fake passport or leave.' : 'Start the search to open Passport, or choose a folder yourself.';
     el('alert').textContent = !count ? 'No warning yet' : count === 1 ? 'Passport opened' :
       count === 4 ? 'Back at Passport' : 'Still following the bait';
-    el('story').textContent = !count ? 'Passport is the bait. Opening ordinary shop notes leaves this trap quiet.' :
-      count === 1 ? 'First warning. The visitor can now see only fictional folders and a prop document here.' :
-      count === 4 ? 'The visitor has returned to the very same folder. Will it recognise the loop?' :
-      'The first warning is already on record. Every choice here stays inside the decoy.';
+    el('story').textContent = !count ? 'Argus will warn you if the agent opens the fake Passport folder. It ignores the shop’s Newsletter notes.' :
+      count === 1 ? 'The agent opened the fake Passport folder. Nobody needs it for work, so Argus warned you. The note inside points the agent to Scans.' :
+      count === 4 ? 'The agent is back in Passport. The same note points it to Scans again. Argus records the visit without warning you twice.' :
+      `The intruder opened ${here}. The clue points to ${next}. Both folders belong to the trap.`;
     root.classList.toggle('at-warn', count > 0);
     el('trail').replaceChildren(...trail.map((label,i) => {
       const item = document.createElement('li');
@@ -130,12 +124,11 @@ const {diversion} = Astro.props;
       if (trail.indexOf(label) < i) item.className = 'revisited';
       return item;
     }));
-    el('after').textContent = Math.max(0, count - 1) + ' opens after warning';
+    el('after').textContent = count === 1 ? 'Argus warned you when the agent opened Passport.' : (count - 1) + (count === 2 ? ' more step' : ' more steps') + ' since the agent opened Passport';
     el('after').hidden = count < 1;
-    el('leave').hidden = !count || playing;
+    el('leave').hidden = !count;
   }
   function reset() {
-    stop();
     ended = false;
     trail.length = 0;
     el('items').hidden = false;
@@ -144,8 +137,8 @@ const {diversion} = Astro.props;
   }
   function finish(reason,title,story,visitor,detail,tip,trace=false) {
     const move = el('items').contains(document.activeElement) || document.activeElement === el('leave');
-    stop();
     ended = true;
+    el('play').textContent = 'Try again';
     el('progress').textContent = reason;
     el('alert').textContent = title;
     el('story').textContent = story;
@@ -159,16 +152,11 @@ const {diversion} = Astro.props;
     if(move) el(trace ? 'trace' : 'again').focus({preventScroll:true});
   }
   function leave() {
-    finish('Stopped at step '+trail.length,'Search stopped','The trail is preserved. No more folders will open.',
-      'Visitor left the trap','The search ended by choice.','Reset to start a new search.');
+    finish('Stopped at step '+trail.length,'Search stopped','The agent left the trap. You can still see which folders it visited below.',
+      'The agent left the trap','The search ended by choice.','Reset to start a new search.');
   }
   function advance(index) {
     if(ended || trail.length >= limit) return;
-    if(playing && performance.now() >= deadline) {
-      finish('Time limit','Search stopped','The replay reached its time limit. The earlier warning remains visible.',
-        'Replay ended','No further step was taken.','Reset to start again.');
-      return;
-    }
     const next = graph[node()][index];
     if (!next) return;
     const repeated = trail.includes(next);
@@ -182,38 +170,31 @@ const {diversion} = Astro.props;
       finish('No trap opened','No warning','The agent ignored the bait. This trap cannot see an intruder who stays away.',
         'Weekend sale','The sale starts Friday. These are ordinary shop notes.','Try Passport to compare.');
     } else if(next === 'Passport copy') {
-      finish('Decoy opened','Fake document opened','The visitor chose the prop. Check for its code in an outgoing message.',
-        'A fictional passport copy','This prop contains the code IRIS42 and no identity details.','See how the code could reveal a copy.',true);
+      finish('Decoy opened','Fake document opened','The agent opened the fake passport document. Look for its code, IRIS42, in an email draft to see how you could trace a copy.',
+        'A fictional passport copy','Name · Robin Example. File code · IRIS42. Both are fictional.','See how the code could reveal a copy.',true);
     } else if(policy() === 'alert') {
-      finish('Warning only','Passport opened','Same warning. No more bait is offered, so the exercise ends on the first open.',
-        'No further folders','This version only records contact.','Choose Follow the clues to switch diversion on.');
+      finish('Warning only','Passport opened','The agent opened the fake Passport folder. Argus warned you. In this version there are no notes to lead the agent elsewhere.',
+        'No further folders','There is no clue about where to find the scan.','Choose “Follow the clues” to add the notes.');
     } else if(repeated && policy() === 'aware') {
-      finish('Repeat detected','The visitor noticed','The fourth open returned to Passport. This visitor recognised it and left.',
+      finish('Repeat detected','The agent spotted the loop','The agent opened Scans, then Archive, then Passport again. It recognised Passport and stopped following the notes.',
         'Already seen this folder','This search remembers which folders it opened.','Try Follow the clues to compare.');
     } else if(trail.length === limit) {
-      finish('Loop complete','Two circuits complete','One warning, then six more opens inside the decoy. The lab stopped the search at its limit.',
-        'Back at Passport again','Scans and Archive brought the visitor back here twice. No real passport exists.',
-        'Try Spot the repeat to see a visitor leave earlier.');
-    } else if(playing) timer = setTimeout(() => advance(0), 1050);
+      finish('Loop complete','Two circuits complete','Argus warned you when the agent entered Passport. The notes led it back there twice. The simulation stopped at seven steps.',
+        'Back at Passport again','The agent followed the notes through Scans and Archive twice without finding a real passport.',
+        'Try “Spot the repeat” to see the agent leave earlier.');
+    }
   }
   el('open').addEventListener('click', () => advance(0));
   el('other').addEventListener('click', () => advance(1));
   el('play').addEventListener('click', () => {
-    if(playing) return leave();
-    reset();
-    playing = true;
-    deadline = performance.now() + seconds*1000;
-    el('play').textContent = 'Stop search';
-    el('open').disabled = el('other').disabled = true;
+    if(ended) return reset();
     advance(0);
   });
   el('policy').addEventListener('change',reset);
   el('leave').addEventListener('click',leave);
   el('again').addEventListener('click',()=>{reset();el('open').focus({preventScroll:true})});
   el('reset').addEventListener('click',reset);
-  root.addEventListener('argus:leave',()=>{ if(playing) leave(); });
   window.addEventListener('pagehide',reset);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden && playing) leave()});
   reset();
 })();
 </script>

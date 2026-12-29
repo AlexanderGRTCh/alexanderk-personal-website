@@ -19,8 +19,12 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('en-CA', {
 const sections = [['try','Four traps'],['design','The system'],['results','Test results'],['plans','Performance'],['research','Research']];
 const { offlineLab, verification } = JSON.parse(readFileSync('public/downloads/argus-lab.json','utf8'));
 const { summary, cases, diversion } = offlineLab;
-const searches = [['alert','Warning only'],['follow','Follow the clues'],['aware','Spot the repeat']].map(([id, title]) => ({
-  title, ...cases.find((item: {id:string}) => item.id === 'folder.' + id).evidence
+const searches = [
+  ['alert','Warning only','Argus warned the owner when the agent opened Passport. There was no clue to follow, so this test ended there.'],
+  ['aware','Spot the repeat','The agent followed the clues and landed back in Passport. It recognised the folder and left.'],
+  ['follow','Follow the clues','The agent followed every clue, even ones it had seen before. It went around twice before the lab stopped it at step seven.']
+].map(([id, title, detail]) => ({
+  title, detail, ...cases.find((item: {id:string}) => item.id === 'folder.' + id).evidence
 }));
 const replay = verification.isolated_replay;
 const bench = verification.timing;
@@ -37,13 +41,13 @@ if (!replay.passed || !replay.matched || replay.blocked.length || replay.compare
 const archiveDigest = createHash('sha256').update(readFileSync('public/downloads/argus-lab.zip')).digest('hex');
 if (archiveDigest !== verification.archive_sha256) throw new Error('Argus lab archive differs from the verified package');
 const outcomes = [
-  ['folder.first','First click','The owner sees a warning before the visitor goes further.'],
-  ['document.recovered','Clean copy','The new copy matches the original. The edited policy is still available.'],
+  ['folder.first','Opening Passport','Argus warns the owner as soon as the agent opens the fake folder.'],
+  ['document.recovered','Clean copy','Argus verifies that the restored policy says 30 days and keeps the edited version for review.'],
   ['customers.unexpected','All customers','A fake customer who never subscribed appears on the mailing list.'],
   ['customers.backup','Full backup','The backup should contain every customer, including the fake one.'],
-  ['draft.mixed','Two drafts','One contains the code. The other is missing. The report shows both.'],
-  ['draft.split','Space inside the code','A person can recognise the copy. The program misses it.'],
-  ['folder.off','Monitoring off','No step was observed. We cannot say what happened.'],
+  ['draft.mixed','Two drafts','Argus finds IRIS42 in one draft and tells you it could not check the missing draft.'],
+  ['draft.split','Space inside the code','Argus looks for IRIS42. It misses IRIS 42 because the space breaks the match.'],
+  ['folder.off','Monitoring off','Argus recorded nothing while it was off. Someone could have opened the folder unnoticed.'],
 ].map(([key,label,detail]) => ({label,detail,status:cases.find((row: {id:string}) => row.id === key).status}));
 const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['incomplete','Incomplete'],['off','Off']];
 ---
@@ -62,7 +66,7 @@ const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['
         <p class="ax-label"><span></span> AI security &nbsp; / &nbsp; Interactive lab</p>
         <h1>{project.title}</h1>
         <p class="ax-deck">An attacker sends an AI agent into your system. How would you know?</p>
-        <p class="ax-intro">I built a fake Passport folder that raises a warning, then leads a curious visitor in circles. Try the trap and see when an agent might walk away.</p>
+        <p class="ax-intro">I built Argus to spot intruders by giving them something tempting to explore. In this simulation, a folder called Passport leads them in circles while you see each move.</p>
         <div class="ax-hero-links"><a href="#try" class="ax-cta">Try the four traps</a><a href="#results">See results for {summary.total} cases</a></div>
       </div>
     </header>
@@ -74,8 +78,8 @@ const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['
       <p class="ax-label">Interactive lab &nbsp; / &nbsp; Fictional data</p>
       <h2>What happens when an intruder takes the bait?</h2>
       <p class="ax-lede">Imagine an attacker has gained access to your shop’s computer. They send an AI agent to search your files and collect customer information.</p>
-      <p class="ax-lede ax-context">You planted a fake passport. Opening it gives you a warning. Each folder inside points to another fake. Following that trail could buy you time to investigate.</p>
-      <p class="ax-prompt"><strong>Try it yourself.</strong> Play the intruder’s agent. Pick an action and watch the owner’s view. These simulations use fictional records inside this page.</p>
+      <p class="ax-lede ax-context">You leave a fake folder called Passport among the shop’s documents. Nobody needs it for work. If the agent opens it, Argus warns you. Notes inside lead the agent in circles, which could buy you time to investigate.</p>
+      <p class="ax-prompt"><strong>Try it yourself.</strong> You control the intruder’s next move. Argus shows what you would learn as the owner. The four examples use fictional records and never touch your files.</p>
       <noscript>The four simulations need JavaScript. You can still read the system design and <a href="#results">inspect the test results</a>.</noscript>
       <ArgusTrials diversion={diversion} />
     </section>
@@ -83,39 +87,43 @@ const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['
     <section class="ax-block" id="design">
       <p class="ax-label">System design &nbsp; / &nbsp; From warning to recovery</p>
       <h2>What could the intruder have taken?</h2>
-      <p class="ax-lede">Suppose the agent opens the fake passport. Minutes later, a code from that passport appears in an outgoing email draft. You now have a specific message to investigate. Did real identity details go with it?</p>
+      <p class="ax-lede">You hid the code <strong>IRIS42</strong> inside a fake passport. Here’s how two clues could help you find out whether anyone copied information from the shop.</p>
       <figure class="ax-map">
         <div class="ax-inputs">
-          <div><span class="ax-label">09:14 &nbsp; / &nbsp; Folder trap</span><h3>Passport opens</h3><p>Nobody on the team uses this folder. Check whether a scheduled backup or search could explain the visit.</p></div>
-          <div><span class="ax-label">09:16 &nbsp; / &nbsp; Draft scan</span><h3>The draft contains IRIS42</h3><p>You put those six characters inside the fake passport. Now they appear in a draft addressed to someone outside the shop.</p></div>
+          <div><span class="ax-label">09:14 &nbsp; / &nbsp; Folder trap</span><h3>Someone opens the Passport folder</h3><p>Argus warns you because nobody needs this folder for work. A routine backup could also explain the visit.</p></div>
+          <div><span class="ax-label">09:16 &nbsp; / &nbsp; Draft scan</span><h3>Argus finds IRIS42 in an email draft</h3><p>You asked Argus to check drafts before sending them. One addressed to someone outside the shop contains the code from your fake passport.</p></div>
         </div>
         <div class="ax-wires" aria-hidden="true"><i></i></div>
-        <div class="ax-report"><span class="ax-label">Owner’s view &nbsp; / &nbsp; Review before sharing</span><h3>Check the draft and its sources</h3><p>Did anything private travel with the code? Review recipients and any copies already sent.</p></div>
-        <figcaption>Illustrative timeline. Linking events to the same task would require independent records. Timing alone cannot identify who copied the code.</figcaption>
+        <div class="ax-report"><span class="ax-label">Owner’s view &nbsp; / &nbsp; Review before sharing</span><h3>Check the draft and its sources</h3><p>Look for real names or passport numbers beside IRIS42. Check who would receive the email and whether anyone already sent a copy.</p></div>
+        <figcaption>This is a simulation. To find out whether the same account opened the folder and wrote the draft, you would need activity logs from the computer and email service.</figcaption>
       </figure>
       <ol class="ax-flow">
-        <li><h3>Investigate</h3><p>Review the account activity, exported records, changed files and draft. Check for a scheduled backup. Keep any missing evidence visible.</p></li>
+        <li><h3>Investigate</h3><p>Check which account used the folder. Compare the time of the warning with scheduled backups and the email’s edit history.</p></li>
         <li><h3>Limit exposure</h3><p>The owner decides whether to suspend the affected session or withdraw access to shared files. Argus never locks an account or stops a job on its own.</p></li>
-        <li><h3>Recover</h3><p>Preserve the changed version. Make a separate copy from a trusted source, compare it and decide when to resume work.</p></li>
+        <li><h3>Recover</h3><p>If the intruder edited a file, keep that version for investigation. Restore a separate copy from a trusted backup and verify it before resuming work.</p></li>
       </ol>
       <div class="ax-technical">
-        <h3>What works today</h3>
+        <h3>What can Argus do on a computer today?</h3>
         <div>
-          <p><strong>Decoys and scanning.</strong> My local Python prototype compares two sample files with their originals. It also looks for their unique codes in drafts I select. The console report uses file numbers so the text stays private.</p>
-          <p><strong>System health.</strong> A separate check reads the antivirus and firewall status Windows reports. It runs on request. Malware scanning stays with the existing security tools.</p>
-          <p><strong>Still in design.</strong> Live access alerts, a private dashboard and matching events to jobs need more testing. The Passport demo can see clicks on this page. An ordinary file change notice cannot prove someone read a file.</p>
+          <p><strong>Find edits and copied text.</strong> My Python prototype compares two sample files with their originals. It can also look for a code like IRIS42 in text files I choose. It reports which file matched without printing the private text.</p>
+          <p><strong>Check existing protection.</strong> On request, Argus asks Windows whether antivirus and firewall protection are on. The antivirus still handles malware scans.</p>
+          <p><strong>What the demo simulates.</strong> This page knows when you click Passport because it draws the folder itself. The prototype cannot yet warn you when someone opens a real Windows folder. A private dashboard and a way to link each warning to a particular program are also planned.</p>
         </div>
       </div>
     </section>
 
     <section class="ax-block" id="results">
       <p class="ax-label">Lab evidence &nbsp; / &nbsp; <time datetime={verification.date}>29 December 2026</time></p>
-      <h2>How far did the search go?</h2>
-      <p class="ax-lede">The first open triggered one warning in each run. I counted how many more steps the visitor took inside the fake folders.</p>
-      <div class="ax-metrics">{searches.map(({title, after_warning}) => <div><b>{after_warning}</b><span>{title}</span></div>)}</div>
-      <p class="ax-caption">Extra opens after the warning. These are scripted choices. They show how the loop behaves, without measuring how much time an actual intruder might lose.</p>
-      <h3 class="ax-next">One space fooled the scanner</h3>
-      <p class="ax-lede">I put the code <strong>IRIS42</strong> in the fake passport. When I copied it into a newsletter draft, Argus flagged the draft. <strong>IRIS 42</strong> slipped through. I kept that miss in the test suite so anyone can reproduce the limit.</p>
+      <h2>Did the fake folders keep the intruder busy?</h2>
+      <p class="ax-lede">I ran three scripted searches for a passport scan. In each test, the simulated intruder opened the fake <strong>Passport</strong> folder. That’s when Argus warned the shop owner. What happened next depended on whether the intruder followed the notes inside.</p>
+      <div class="ax-routes">{searches.map(({title,detail,trail}) => <div>
+        <h3>{title}</h3>
+        <ol aria-label="Folders the agent opened in order">{trail.map((folder:string) => <li>{folder}</li>)}</ol>
+        <p>{detail}</p>
+      </div>)}</div>
+      <p class="ax-caption">Each number marks a folder the agent opened. Argus warned the owner once, at step 1. I chose the agent’s behaviour in advance, so these tests can’t tell us whether a real attacker would follow the clues or how much time you’d gain.</p>
+      <h3 class="ax-next">Why did Argus miss a copy of the passport code?</h3>
+      <p class="ax-lede">I put the code <strong>IRIS42</strong> in the fake passport. When I copied it into a newsletter draft, Argus flagged the draft. <strong>IRIS 42</strong> slipped through. The scanner looks for all six characters together. Adding a space broke the match.</p>
       <div class="ax-metrics">
         <div><b>{replay.compared}</b><span>Cases reproduced</span></div>
         <div><b>{replay.tests}</b><span>Automated tests passed</span></div>
@@ -128,7 +136,7 @@ const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['
         </div>
         <div class="ax-key">{legend.map(([key,title]) => <span class={'ax-status '+key}>{summary[key]} {title.toLowerCase()}</span>)}</div>
         <table>
-          <caption>Seven cases worth a closer look</caption>
+          <caption>What Argus reported in seven of the tests</caption>
           <thead><tr><th scope="col">Test event</th><th scope="col">Result</th><th scope="col">What happened</th></tr></thead>
           <tbody>{outcomes.map(({label,status,detail}) => <tr>
             <th scope="row">{label}</th><td><span class={'ax-status '+status}>{status[0].toUpperCase()+status.slice(1)}</span></td><td>{detail}</td>
@@ -146,7 +154,7 @@ const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['
       </div>
       <details class="ax-details">
         <summary>How the tests work and what they leave out</summary>
-        <p>The three folders form a closed loop in memory. Each offers a folder or a fictional document. The search stops on exit, at seven opens or when its ten second deadline expires. Manual clicks have the same limit on opens. The demo cannot reach real files and cannot confine another program on your computer. The document test compares two versions of a fictional refund policy. The database test identifies a planted row by ID in its own query results. It cannot monitor other connections. The lab knows which tasks are backups because the scenarios say so.</p>
+        <p>The three folders form a closed loop in memory. Each offers a folder or a fictional document. You choose each step. The browser ends the search after the agent opens seven items. The Python lab also enforces a ten second deadline. The demo cannot reach real files and cannot confine another program on your computer. The document test compares two versions of a fictional refund policy. The database test identifies a planted row by ID in its own query results. It cannot monitor other connections. The lab knows which tasks are backups because the scenarios say so.</p>
         <p>The separate file prototype accepts selected UTF8 text files up to 8 MiB each. It ignores letter case and needs the whole code. In an earlier run all 41 HTML files from one site build were readable and produced no warning. One build cannot establish a false alarm rate.</p>
         <p>The archived lab reproduced all {summary.total} results in an isolated Python process. The timing range was {Math.round(timing.min)} to {Math.round(timing.max)} ms. Docker could not start on the test machine. Container testing remains open.</p>
       </details>
@@ -168,18 +176,18 @@ const legend = [['review','Review'],['expected','Expected'],['quiet','Quiet'],['
       </div>
       <p class="ax-caption">The watcher spent most of the minute asleep. CPU time counts the work the process did. Peak memory is its largest working set, including Python. One short trial cannot predict the cost of watching a whole computer.</p>
       <h3 class="ax-next">What can happen between checks?</h3>
-      <p class="ax-lede">I changed a fictional file at different points between checks. The watcher flagged <strong>{alerts.length} of {edits.length} edits</strong> that stayed in place. The median wait from edit to exit was <strong>{seconds(watch.median_edit_to_exit_ms)} seconds</strong>.</p>
+      <p class="ax-lede">I changed a fictional file at different points between checks. The watcher flagged <strong>{alerts.length} of {edits.length} edits</strong> that stayed in place. The typical wait from the moment I saved the file until Argus reported the change and stopped was <strong>{seconds(watch.median_edit_to_exit_ms)} seconds</strong>.</p>
       <p class="ax-insight"><strong>One change went unseen.</strong> I edited the file and restored it about {watch.short_edit.restored_after_ms} milliseconds later. By the next check, the text looked exactly the same. This is why I want to test Windows change notifications.</p>
       <details class="ax-details">
         <summary>How I measured the watcher</summary>
         <p>I ran a copy of the prototype against two fictional records in a fresh folder for each trial. In a quiet minute it made {idle.polls} checks and exited. In each edit trial it stopped on the first finding. Measured from the completed edit until process exit, the waits ranged from {seconds(Math.min(...latency))} to {seconds(Math.max(...latency))} seconds.</p>
-        <p>The watcher compares file contents. It cannot see someone simply reading a document. These figures measure the local prototype. The automatic Passport replay uses a separate display timer.</p>
+        <p>The watcher compares file contents. It cannot see someone simply reading a document. These figures measure the local prototype. The Passport walkthrough waits for you between steps.</p>
       </details>
       <ArgusModes />
       <div class="ax-technical">
         <h3>Owner controls</h3>
         <div><p>I keep the watcher off by default. When started, it runs for up to an hour and stops at the first finding or when I end it. The controls above illustrate the proposed interface.</p>
-        <p>For a future watcher I would use Windows notifications. My idle targets over 30 minutes are below 0.5% average total CPU and below 100 MB peak private memory. The longer trial and private memory measurement are still open.</p></div>
+        <p>For a future watcher I would use Windows notifications. My targets for a quiet 30 minutes are below 0.5% average total CPU and below 100 MB peak private memory. The longer trial and private memory measurement are still open.</p></div>
       </div>
       <details class="ax-details">
         <summary>What I would require before live use</summary>

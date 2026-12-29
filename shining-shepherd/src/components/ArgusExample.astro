@@ -3,20 +3,20 @@
 ---
 <div class="ax-example" data-argus-example>
   <div class="ax-actions">
-    <button type="button" data-simulate-copy data-sample="copy" aria-pressed="false">Copy IRIS42 into the draft</button>
-    <button type="button" data-sample="plain" aria-pressed="true">Start with a clean draft</button>
+    <button type="button" data-simulate-copy data-sample="copy" aria-pressed="false">Copy passport into email</button>
+    <button type="button" data-sample="plain" aria-pressed="true">Reset draft</button>
   </div>
   <div class="ax-pair">
     <div class="ax-record">
       <div class="ax-type"><span class="ax-file" aria-hidden="true"></span>Fake passport</div>
-      <p>Private document</p>
-      <p>Reference <mark data-key>IRIS42</mark></p>
+      <p data-identity>Name · Robin Example</p>
+      <p>File code <mark data-key>IRIS42</mark></p>
     </div>
     <div class="ax-link" aria-hidden="true"><span data-symbol>≠</span></div>
     <div class="ax-record">
-      <div class="ax-type"><span class="ax-file" aria-hidden="true"></span><span data-dest>Outgoing draft</span></div>
-      <p data-first>Here are the requested files.</p>
-      <p data-last>Please confirm receipt.</p>
+      <div class="ax-type"><span class="ax-file" aria-hidden="true"></span><span data-dest>Email draft</span></div>
+      <p data-first>No passport details yet.</p>
+      <p data-last>The draft is empty.</p>
     </div>
   </div>
   <div class="ax-decision" data-tone="quiet" role="status" aria-atomic="true">
@@ -24,9 +24,10 @@
     <p data-reason>The draft contains no code from the fake passport.</p>
   </div>
   <details class="ax-details" data-more>
-    <summary>What could fool the scanner?</summary>
-    <p>Try a small change, a planned backup or a missing file. Each affects what you can conclude.</p>
+    <summary>What if the intruder leaves out the code?</summary>
+    <p>Try copying just the name. Then compare a changed code, an expected backup or a second draft that Argus cannot read.</p>
     <div class="ax-actions">
+      <button type="button" data-sample="name" aria-pressed="false">Copy just the name</button>
       <button type="button" data-sample="split" aria-pressed="false">Add a space inside the code</button>
       <button type="button" data-sample="backup" aria-pressed="false">Back up all files</button>
       <button type="button" data-sample="mixed" aria-pressed="false">Leave a second draft missing</button>
@@ -41,15 +42,20 @@
   const reference = find('key').textContent;
   function update(test) {
     const backup = test === 'backup';
-    const samples = {copy:['IRIS42'], backup:['IRIS42'], split:['IRIS 42'], plain:['Please confirm receipt.'], mixed:['IRIS42',null]}[test];
+    const identity = find('identity').textContent;
+    const code = test === 'split' ? reference.slice(0,4)+' '+reference.slice(4) : reference;
+    const copied = test !== 'plain';
+    const hasCode = copied && test !== 'name';
+    const body = copied ? identity + (hasCode ? ' File code ' + code : '') : '';
+    const samples = test === 'mixed' ? [body, null] : [body];
     const missing = samples.includes(null);
     const matches = samples.some(item => item !== null && item.toLowerCase().includes(reference.toLowerCase()));
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.sample === test));
-    find('dest').textContent = backup ? 'Complete backup' : 'Outgoing draft';
-    find('first').textContent = backup ? 'Private document' : 'Here are the requested files.';
-    const item = document.createElement(matches ? 'mark' : test === 'plain' ? 'span' : 'code');
-    item.textContent = samples[0];
-    find('last').replaceChildren(test === 'plain' ? '' : 'Reference ', item);
+    find('dest').textContent = backup ? 'Complete backup' : 'Email draft';
+    find('first').textContent = copied ? identity : 'The draft is empty.';
+    const item = document.createElement(matches ? 'mark' : hasCode ? 'code' : 'span');
+    item.textContent = hasCode ? code : copied ? 'No file code copied.' : 'No passport details yet.';
+    find('last').replaceChildren(hasCode ? 'File code ' : '', item);
     find('symbol').textContent = matches ? '=' : '≠';
     find('summary').textContent = (matches ? '1 match' : 'No match') + (missing ? ' · 1 file unchecked' : '');
     let title, explanation, tone;
@@ -58,11 +64,11 @@
       tone = 'review';
       explanation = 'One draft contains the private code. The second draft was unavailable. Check the first and find the missing one before sending either.';
     } else if (!matches) {
-      title = test === 'split' ? 'Copy missed' : 'No code found';
+      title = copied ? 'Copy missed' : 'No code found';
       tone = 'quiet';
-      explanation = test === 'split'
+      explanation = test === 'name' ? 'The name made it into the email. Argus looks for the code, so it missed this copy.' : test === 'split'
         ? 'You can still read IRIS 42. The scanner looks for the entire code together, so the space hides this copy.'
-        : 'The draft contains no code from the fake passport. That alone cannot rule out other private information.';
+        : 'The email starts empty. The highlight on the fake passport shows the code Argus will look for.';
     } else if (backup) {
       title = 'Expected in a backup';
       tone = 'expected';
@@ -70,7 +76,7 @@
     } else {
       title = 'Review the draft';
       tone = 'review';
-      explanation = 'This draft contains the passport code. Check the recipient, whether the message was sent and whether real identity details went with it.';
+      explanation = 'Argus found IRIS42 in the email. That same code was inside the fake passport. The highlighted text shows what connects the two.';
     }
     box.querySelector('[data-tone]').dataset.tone = tone;
     find('result').textContent = title;
