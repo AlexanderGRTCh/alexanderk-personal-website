@@ -1,0 +1,76 @@
+---
+const steps = [
+  ['09:00', 'Someone edits the decoy', 'No watcher'],
+  ['09:01', 'They restore the original', 'No watcher'],
+  ['09:02', 'You review the record', 'No difference'],
+];
+---
+<div class="ax-lab" data-mode-lab>
+  <div class="ax-lab-top">
+    <span class="ax-label">Design simulation</span>
+    <h3>Can you catch an edit that gets undone?</h3>
+    <p>Compare the same two minutes in three modes. This simulation only changes the illustration.</p>
+  </div>
+  <fieldset>
+    <legend class="sr-only">Choose a proposed operating mode</legend>
+    <div class="ax-options">
+      <input type="radio" name="mode" id="ax-once" value="once" checked /><label for="ax-once">Check once</label>
+      <input type="radio" name="mode" id="ax-watch" value="watch" /><label for="ax-watch">Light watch</label>
+      <input type="radio" name="mode" id="ax-off" value="off" /><label for="ax-off">Off</label>
+    </div>
+  </fieldset>
+  <div role="status" aria-live="polite" aria-atomic="true">
+    <ol class="ax-line">
+      {steps.map(([when,what,result]) => <li><time>{when}</time><span>{what}</span><strong>{result}</strong></li>)}
+    </ol>
+    <p class="ax-lab-note" data-explanation>One check at 09:02 sees the original text. It cannot reconstruct either edit. The checker exits when the report is ready.</p>
+  </div>
+  <noscript>The illustration shows a single check. Changing modes requires JavaScript.</noscript>
+</div>
+<script is:inline data-argus-script>
+(() => {
+  const lab = document.querySelector('[data-mode-lab]');
+  const modes = {
+    once: ['No watcher', 'No watcher', 'No difference', 'One check at 09:02 sees the original text. It cannot reconstruct either edit. The checker exits when the report is ready.'],
+    watch: ['Change noticed', 'Change noticed', 'Two changes', 'With both Windows notifications delivered, the watcher records two changes even though the text now matches. If an event is lost, the report should show the gap.'],
+    off: ['Off', 'Off', 'No coverage', 'The master switch stops all Argus workers. No check runs. There is no evidence for this period. The decoys and normal security tools stay in place.']
+  };
+  function refresh(){
+    const mode = lab.querySelector('input:checked').value;
+    lab.dataset.mode=mode;
+    lab.querySelectorAll('li strong').forEach((el,i) => el.textContent = modes[mode][i]);
+    lab.querySelector('[data-explanation]').textContent = modes[mode][3];
+  }
+  lab.addEventListener('change',refresh);
+  refresh();
+})();
+</script>
+<style>
+.ax-lab{background:var(--panel);border-radius:1rem;border:1px solid var(--rule);padding:1.65rem;margin-top:1.65rem}
+.ax-lab-top h3{font-size:1.4rem;margin:.35rem 0}
+.ax-lab-top p,.ax-lab-note{font-size:1rem}
+.ax-options{display:flex;gap:.45rem;flex-wrap:wrap;margin:1.15rem 0 1.4rem}
+input{position:absolute;opacity:0;height:1px;width:1px}
+label{cursor:pointer;min-height:44px;font-weight:600;font-size:.95rem;display:grid;place-items:center;padding:.55rem 1rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+label:hover{border-color:var(--violet)}
+input:focus-visible+label{outline:3px solid #9871e2;outline-offset:4px}
+input:checked+label{background:#4745a4;color:#fff;border-color:#4745a4}
+.ax-line{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+li{display:flex;flex-direction:column;font-size:1rem}
+time{font:600 .87rem Consolas,monospace;color:var(--sub);margin-bottom:1.15rem}
+li span{position:relative;border-top:2px solid var(--rule);padding:.95rem 1rem 0 0;flex:1}
+li span:before{content:'';position:absolute;top:-7px;left:0;width:12px;height:12px;background:var(--paper);border:2px solid var(--sub);border-radius:50%}
+li strong{display:block;color:var(--sub);margin-top:.2rem}
+[data-mode=watch] li strong{color:var(--violet)}
+[data-mode=watch] li span:before{background:var(--violet);border-color:var(--violet)}
+.ax-lab-note{border-top:1px solid var(--rule);margin-top:1.1rem;padding-top:1rem;max-width:80ch}
+@media(max-width:700px){
+.ax-lab{padding:1rem}.ax-options{display:grid;grid-template-columns:1fr 1fr auto;gap:.35rem}
+label{padding:.55rem .5rem;font-size:.88rem;line-height:1.2;text-align:center}
+.ax-line{display:block}li{display:grid;grid-template-columns:4rem 1fr}
+li span{border-top:0;border-left:2px solid var(--rule);padding:0 0 0 1.15rem;line-height:1.3}
+li span:before{top:4px;left:-7px}time{margin:.2rem 0}
+li strong{grid-column:2;border-left:2px solid var(--rule);margin:0;padding:0 0 1rem 1.15rem;font-size:.92rem}
+li:last-child strong{padding-bottom:0}
+}
+</style>

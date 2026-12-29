@@ -1,0 +1,39 @@
+---
+const cases = [
+ ['Copy','Review','The complete marker appears in a draft.','Check which source files went into the draft and whether it has been shared. A normal export can copy the wrong record.'],
+ ['Edit','Review','A decoy differs from its original text.','Compare the versions and recent work. Someone may have edited a sample while testing.'],
+ ['Read','Quiet','A file was opened and left untouched.','The checker saw no changed text. Only a separate record of access could establish the read.'],
+ ['Split','Quiet','A space divides the marker in two.','The checker looks for one continuous string. A summary might leave it out altogether.'],
+ ['Missing','Incomplete','The selected draft could not be found.','Check the file selection and repeat the check. Missing evidence cannot establish a clean result.'],
+];
+---
+<fieldset class="decoy-replay">
+ <legend>Replay the checks</legend>
+ <p>Choose an event to see the result and what I would investigate. The two copies gave the same result, so they share one example.</p>
+ <div class="tabs">
+ {cases.map(([name],i)=><Fragment><input id={'case'+i} type="radio" name="replay" checked={i===0}/><label for={'case'+i}>{name}</label></Fragment>)}
+ <div class="zone" aria-live="polite">
+ {cases.map(([,status,detail,step],i)=><div class={'event ev'+i}><div><small>Checker result</small><strong>{status}</strong></div><div><b>{detail}</b><p>{step}</p></div></div>)}
+ </div></div>
+ <p class="foot">Static replay of synthetic events. The page reads no local files.</p>
+</fieldset>
+<style is:inline>
+.decoy-replay {
+&{min-width:0;padding:0;border:none;margin:2rem 0}
+legend{font-size:1.55rem;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+& p{margin:.65rem 0 1rem;line-height:1.55}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem}
+input{position:absolute;width:1px;height:1px;opacity:0}
+label{display:grid;place-items:center;cursor:pointer;min-height:46px;font-size:.94rem;font-weight:600;border:1px solid #8796aa;border-radius:.5rem}
+input:checked+label{background:#4842ad;color:white;border-color:#4842ad}
+input:focus-visible+label{outline:3px solid #8675ff;outline-offset:2px}
+.zone{grid-column:1/-1;background:#11233a;border-radius:.8rem;color:#e2edfc;padding:1.5rem;margin-top:.3rem}
+.event{display:none;grid-template-columns:30% 1fr;gap:1rem}
+small{display:block;color:#bbd1e7;text-transform:uppercase;font-weight:600;font-size:.74rem;letter-spacing:.07em}
+.event strong{display:block;color:#ffcf91;font-size:1.6rem;letter-spacing:-.035em;line-height:1.25}
+.ev2 strong,.ev3 strong{color:#adcafc}.ev4 strong{color:#e6beff}
+.event b{color:#fff}.event p{margin:.35rem 0 0;color:#ccdded}.foot{font-size:.82rem}
+#case0:checked~.zone .ev0,#case1:checked~.zone .ev1,#case2:checked~.zone .ev2,#case3:checked~.zone .ev3,#case4:checked~.zone .ev4{display:grid}
+@media(max-width:640px){.event{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(6,1fr)}label{grid-column:span 2}label:nth-of-type(n+4){grid-column:span 3}.zone{padding:1.1rem}}
+}
+</style>

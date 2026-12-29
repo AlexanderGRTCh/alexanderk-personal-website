@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="t d">
+<title id="t">Tracing a copied marker</title>
+<desc id="d">A synthetic file and a draft share the same short reference. A line connects their matching text.</desc>
+<defs>
+<radialGradient id="sky" cx="65%" cy="40%" r="78%"><stop stop-color="#203b59"/><stop offset="1" stop-color="#0a1629"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.4" fill="#97c8ec" opacity=".22"/></pattern>
+<g id="file">
+<path d="M0 20Q0 0 20 0H244L318 74V319Q318 339 298 339H20Q0 339 0 319Z" fill="#162b44" stroke="#8aaccd" stroke-width="3"/>
+<path d="M244 0V56Q244 74 262 74H318" fill="#345573" stroke="#8aaccd" stroke-width="3"/>
+<path d="M42 58H122 M42 110H264 M42 142H198 M42 287H245" fill="none" stroke="#718faa" stroke-width="12" stroke-linecap="round"/>
+<rect x="34" y="188" width="250" height="64" rx="10" fill="#103d42" stroke="#79e6c9" stroke-width="2"/>
+<text x="159" y="232" fill="#9cf5d9" font-family="monospace" font-size="36" font-weight="bold" text-anchor="middle" letter-spacing="4">JUNE84</text>
+</g>
+</defs>
+<rect width="1200" height="640" fill="url(#sky)"/><rect width="1200" height="640" fill="url(#grid)"/>
+<use href="#file" x="106" y="146"/><use href="#file" x="776" y="146"/>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" fill="#e2eefc">
+<text x="265" y="106">Decoy file</text><text x="935" y="106">Draft</text>
+<path d="M390 366H810" stroke="#8ee8cd" stroke-width="4" stroke-dasharray="6 10"/>
+<circle cx="600" cy="366" r="55" fill="#142d41" stroke="#ffc890" stroke-width="4"/>
+<circle cx="594" cy="360" r="21" fill="none" stroke="#ffc890" stroke-width="7"/><path d="M610 376L629 395" stroke="#ffc890" stroke-width="7" stroke-linecap="round"/>
+<text x="600" y="246" fill="#ffd09c" letter-spacing="3" font-size="24">MATCH</text>
+<text x="600" y="570" fill="#b5cde4" font-size="29">One reference in two places. Why?</text>
+</g></svg>

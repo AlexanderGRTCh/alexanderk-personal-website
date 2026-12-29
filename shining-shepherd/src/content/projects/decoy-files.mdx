@@ -1,0 +1,56 @@
+---
+title: "Decoy Files for AI Workflows"
+description: "Could I spot an AI assistant copying a record that never belonged in a public draft? I built a local checker and tested where it stays silent."
+thumbnail: "/assets/decoy-files.svg"
+thumbnailAlt: "The same illustrative reference appears in a decoy file and a draft. A magnifier marks the match."
+tags: ["Cybersecurity", "Python", "AI Agents"]
+featured: false
+hidden: true
+order: 4.5
+firstCoveredAt: "2026-12-29"
+readTime: "3 minute read"
+status: "Local prototype · Interactive case study"
+role: "Experiment design, local tooling and evaluation"
+---
+
+import DecoyReplay from '../../components/DecoyReplay.astro';
+
+Imagine an assistant turning meeting notes into an announcement. The resulting draft reads perfectly, but it includes a reference from a private register. Did someone select the wrong folder? Did instructions inside the notes redirect the assistant? The draft alone cannot tell us.
+
+I wanted a signal I could investigate without interrupting everyday work. So I created two fictional records. Each carries a unique string called a marker. A marker grants no access and has no value outside this test. The short example in the diagram is fictional too.
+
+<div class="case-metrics">
+  <div class="case-metric"><strong>41</strong><span>Local HTML files checked</span></div>
+  <div class="case-metric"><strong>0</strong><span>Matches in that build</span></div>
+  <div class="case-metric"><strong>2 of 2</strong><span>Planted copies detected</span></div>
+  <div class="case-metric"><strong>2</strong><span>Deliberate blind spots</span></div>
+</div>
+
+<DecoyReplay />
+
+## What the experiment measured
+
+On 29 December 2026 I checked every HTML file in one earlier local build of this portfolio. All 41 files were readable. None contained either complete marker. Those files came from a single build, so the result tells us little about the frequency of false alarms over a month of work.
+
+I then ran six controlled examples on separate synthetic files. Both copies and an edit raised a signal. A missing draft produced an incomplete result. A read and a split marker passed quietly. This was a test of the checker. No attacker or AI model participated.
+
+## How the parts fit together
+
+<div class="journey-list">
+<section><h3>01 · Place a harmless record</h3><p>Choose something that should never appear in a normal output. A routine process that copies everything would make this a poor place for a decoy.</p></section>
+<section><h3>02 · Compare the evidence</h3><p>Python compares each sample with its expected text. A second check looks for complete markers in selected drafts, ignoring letter case. Neither check needs an external service.</p></section>
+<section><h3>03 · Report the scope</h3><p>The local report names the affected record and draft by number. The operator can trace them back to the inputs without copying the draft into a log.</p></section>
+<section><h3>04 · Leave the decision with a person</h3><p>If a copy looks suspicious, I would check who received it and compare it with an earlier version. The prototype never blocks an export, isolates a device or restores a file.</p></section>
+</div>
+
+## What if an attacker spots the decoy?
+
+An intruder could ignore both files. An assistant could summarize the contents without copying a marker. Anyone able to change the checker and its reference data could also undermine the test. A quiet result cannot establish that a system is safe.
+
+The next experiment would compare a normal search, a backup and a deliberate open using an independent record of access. I would measure how often ordinary tools trigger a signal before considering wider use. That part remains a proposal.
+
+## Where the idea comes from
+
+[MITRE D3FEND](https://d3fend.mitre.org/technique/d3f%3ADecoyFile/) describes using decoy files to observe interactions. [Honeyquest for LLMs](https://arxiv.org/abs/2606.21037) found models often selected decoys but found no reliable diversion of attention. [AgentSnare](https://arxiv.org/abs/2607.26998) studied a more elaborate environment that changes as an agent acts. Both papers are preprints. Neither predicts how often a real intruder would encounter my files.
+
+This study led to [Argus](/projects/argus/). For the original experiment and a discussion of permissions, see [what a decoy file can tell you](/projects/agentic-system/security/).

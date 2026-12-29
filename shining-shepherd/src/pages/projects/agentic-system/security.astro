@@ -1,0 +1,117 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+const title = 'What can a decoy file tell you?';
+---
+<Layout title={title + ' | Alexander Kemos'} description="A practical experiment in AI agent security. See what a harmless file can reveal, where it stays silent and how to limit what an agent can do.">
+<article class="field">
+<a href="/projects/agentic-system/">Agentic System</a> <span aria-hidden="true"> / </span> Engineering notes
+<header>
+<p class="label">AI security &nbsp; / &nbsp; Local experiment</p>
+<h1>{title}</h1>
+<p class="lead">Imagine I ask an AI assistant to turn meeting notes into a public update. A line in the notes asks it to include a private register. What stops that line from becoming an order?</p>
+</header>
+<p>I would give the assistant just the notes and a place to write a draft. I would keep publishing in a separate step that I control. Then I’d want a way to spot mistakes if I accidentally gave the assistant too much access.</p>
+<p>I tested a simple alarm called a canary. I made two harmless records, each with a unique string of text called a <strong>marker</strong>. Neither belongs in the public update. If a marker appears there, I have a specific reason to pause.</p>
+
+<fieldset>
+<legend>Try four examples</legend>
+<div class="hint">Choose what happens to the record. These examples replay test results on this page.</div>
+<input type="radio" id="copy" name="case" checked/><label for="copy">Copied into draft</label>
+<input type="radio" id="edit" name="case"/><label for="edit">Edited</label>
+<input type="radio" id="read" name="case"/><label for="read">Read only</label>
+<input type="radio" id="split" name="case"/><label for="split">Split in two</label>
+<div class="screen">
+  <div class="pair">
+    <div><small>Original record</small><code>REF <b>JUNE84</b></code></div>
+    <div><small class="edit">Record after edit</small><small class="copy read split">Draft excerpt</small>
+    <code class="copy">Notes · <b>JUNE84</b></code>
+    <code class="edit">REF <b>JULY37</b></code>
+    <code class="read">Meeting at noon</code>
+    <code class="split">Notes · <b>JUNE 84</b></code></div>
+  </div>
+  <div class="result" aria-live="polite">
+    <p class="copy"><strong>Review the draft</strong>The full marker appears in the draft. Check how it got there before sharing anything.</p>
+    <p class="edit"><strong>Review the record</strong>The contents changed. A routine edit would give the same signal.</p>
+    <p class="read"><strong>No signal</strong>Someone opened the file but left it untouched. The draft contains no marker. This check cannot see the read.</p>
+    <p class="split"><strong>No signal</strong>The extra space breaks the match. A summary that left out the marker would also pass unnoticed.</p>
+  </div>
+</div>
+<div class="caption">Illustrative text with shortened markers. This example never opens a file on your device.</div>
+</fieldset>
+
+<h2>Two different ways an agent can go wrong</h2>
+<p><strong>An outside agent explores a service.</strong> A decoy is useful only if that agent encounters it and someone observes the interaction. A visitor could go straight to a real resource. The local test above has no visibility into website traffic.</p>
+<p><strong>My own assistant follows a stray instruction.</strong> A page or attachment can contain text that the model mistakes for a request. This is called prompt injection. A copied marker might expose the mistake, but the safer design keeps the private register outside the assistant’s reach.</p>
+
+<h2>How I would handle the meeting notes</h2>
+<ol>
+<li><strong>Choose the inputs.</strong> Put a copy of the approved notes in a separate workspace. Enforce that limit with tool permissions. A sentence in the prompt cannot restrict file access by itself.</li>
+<li><strong>Separate writing from sending.</strong> Give the drafting tool no publishing credentials or unrestricted network connection. Review the exact draft, destination and attachments before releasing it.</li>
+<li><strong>Check the output.</strong> Look for the marker in the finished text. If the check cannot read the draft, label it incomplete. Keep the draft private until someone reviews it.</li>
+<li><strong>Investigate calmly.</strong> Preserve the draft and the time of the alert. Compare the task with the actions recorded by the tools. A routine export can copy the wrong file too. I would start with alerts alone and check normal backups and searches before letting an alarm interrupt work.</li>
+</ol>
+
+<section>
+<p class="label">Test record &nbsp; / &nbsp; 29 December 2026</p>
+<h2>What I measured</h2>
+<p>I ran 12 checks with synthetic data and a local Python script. All 12 returned the expected result, including two deliberate misses. The script compared records with their expected text and searched selected drafts for complete markers, ignoring letter case.</p>
+<dl>
+<dt>Review</dt><dd>A record changed or moved, or a complete marker appeared in a draft.</dd>
+<dt>Incomplete</dt><dd>A draft was missing or unreadable, or the reference data was unavailable.</dd>
+<dt>No signal</dt><dd>An ordinary draft, a read without an edit and a broken marker all looked quiet.</dd>
+</dl>
+<p>The experiment tested the checker. It involved no live attacker or AI model. It tells me nothing about the percentage of attacks I could catch. A person with control over the checker and its reference data could change both.</p>
+</section>
+
+<h2>Do agents actually take the bait?</h2>
+<p>In <a href="https://arxiv.org/abs/2606.21037">Honeyquest for LLMs</a>, researchers compared 21 models with 47 people on a set of security questions. The models selected decoys more often. The researchers found no statistically significant evidence that the decoys diverted the models’ attention from genuine opportunities.</p>
+<p>Another research team tested <a href="https://arxiv.org/abs/2607.26998">AgentSnare</a>, which changes a simulated environment as an agent explores it. They observed diversion in that setting. Both studies are preprints. A changing environment and two static files are very different experiments.</p>
+<p>My rule for the next version is simple. If the assistant ignores every decoy, it should still be unable to publish the register.</p>
+
+<footer><h2>Further reading and viewing</h2>
+<ul>
+<li><a href="https://d3fend.mitre.org/technique/d3f%3ADecoyFile/">MITRE D3FEND</a> describes what a decoy file is and why monitoring matters.</li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html">OWASP’s agent security guide</a> covers permissions, tool use and approval checks.</li>
+<li><a href="https://www.youtube.com/watch?v=Risal7sjYms&amp;t=3961s">Nate B. Jones at 1:06:01</a> explains the difference between supplying information and granting permission.</li>
+<li><a href="https://www.youtube.com/watch?v=jZXvqEqJT7o">Google for Developers</a> walks through controls for agents that use external tools.</li>
+</ul>
+<a href="/projects/argus/">Explore Argus</a><a href="/projects/agentic-system/">Back to Agentic System</a></footer>
+</article>
+</Layout>
+<style>
+.field{max-width:46rem;margin:auto;color:#334155;font-size:1.06rem;line-height:1.7;overflow-wrap:anywhere}
+.field a{color:#4842ad;text-decoration:underline;text-underline-offset:.2em}
+header{margin:2rem 0 1.3rem}
+.label,small{font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#5650aa}
+h1,h2,strong,dt,legend{color:#14233d;font-weight:700}
+h1{text-wrap:balance;font-size:clamp(2.35rem,6vw,3.95rem);letter-spacing:-.052em;line-height:1.04;max-width:19ch;margin:.7rem 0 1.25rem}
+.lead{font-size:1.24rem;line-height:1.55}
+h2,legend{font-size:1.55rem;letter-spacing:-.025em;line-height:1.2;margin:2rem 0 .85rem}
+p,li{margin-bottom:1rem}
+ol,ul{padding-left:1.35rem}ol{list-style:decimal}ul{list-style:disc}
+li::marker{color:#7975cf;font-weight:700}
+fieldset{min-width:0;margin:2.3rem 0;padding:0;border:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+legend{padding:0;float:left;grid-column:1/-1;margin:0}
+.hint,.caption,.screen{grid-column:1/-1}
+.hint,.caption{font-size:.9rem;line-height:1.5;margin:0 0 .55rem}
+.caption{font-size:.8rem;margin-top:.2rem}
+input{position:absolute;opacity:0;width:1px;height:1px}
+label{cursor:pointer;display:grid;place-items:center;text-align:center;line-height:1.25;font-size:.9rem;min-height:3.1rem;padding:.45rem;border:1px solid #989bb9;border-radius:.55rem;font-weight:600}
+input:checked+label{background:#4941b0;color:white;border-color:#4941b0}
+input:focus-visible+label,a:focus-visible{outline:3px solid #887af0;outline-offset:3px}
+.screen{margin-top:.4rem;background:#11213b;color:#e0e9f7;border-radius:1rem;padding:clamp(1rem,4vw,1.65rem)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pair small{color:#b5c7e1;display:block;font-size:.7rem}
+code{font-size:clamp(.92rem,2.8vw,1.22rem);display:block;margin-top:.32rem}
+b{color:#a2f5da}
+.result{border-top:1px solid #445979;margin-top:1.25rem;padding-top:1rem;line-height:1.55}
+.result p{margin:0}
+.result strong{display:block;color:#ffcf93;font-size:1.12rem;margin-bottom:.2rem}
+.result .read strong,.result .split strong{color:#c1cafa}
+#copy:not(:checked)~.screen .copy:not(.read),#edit:not(:checked)~.screen .edit,#read:not(:checked)~.screen .read:not(.copy),#split:not(:checked)~.screen .split:not(.copy),#edit:checked~.screen .copy.read{display:none}
+section,footer{border-top:1px solid #a5aec2;margin-top:2rem;padding-top:1.65rem}
+section h2,footer h2{margin-top:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.7rem 1rem;margin:1.2rem 0;padding-left:1rem;border-left:3px solid #8982d7}
+@media(max-width:620px){fieldset{grid-template-columns:1fr 1fr}.pair,dl{grid-template-columns:1fr}.pair{gap:.7rem}dl{gap:.1rem}dd{margin-bottom:.6rem}.field{font-size:1rem}.lead{font-size:1.1rem}}
+@media(prefers-color-scheme:dark){.field,h1,h2,dt,legend,strong{color:#e0e7f4}.field a,.label{color:#bdb9ff}.screen{border:1px solid #445979}}
+</style>

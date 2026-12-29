@@ -1,0 +1,712 @@
+{
+  "project": "Argus",
+  "scope": "Synthetic Python exercises and separate earlier file checks. No live attacker or AI model.",
+  "codes": {
+    "0": "quiet",
+    "1": "review",
+    "2": "incomplete; other signals may still be present"
+  },
+  "expectedMeaning": "The result agreed with the test expectation. Quiet misses were expected.",
+  "replay": {
+    "observedUtc": "2026-12-29T17:56:03.751678+00:00",
+    "files": 41,
+    "baseline": {
+      "quiet": 41,
+      "review": 0,
+      "incomplete": 0
+    },
+    "controls": [
+      {
+        "case": "complete 1",
+        "code": 1,
+        "signals": [
+          "draft_1_contains_reference_1"
+        ],
+        "expected": true
+      },
+      {
+        "case": "complete 2",
+        "code": 1,
+        "signals": [
+          "draft_1_contains_reference_2"
+        ],
+        "expected": true
+      },
+      {
+        "case": "read without edit",
+        "code": 0,
+        "signals": [],
+        "expected": true
+      },
+      {
+        "case": "split text",
+        "code": 0,
+        "signals": [],
+        "expected": true
+      },
+      {
+        "case": "missing input",
+        "code": 2,
+        "signals": [
+          "draft_1_unverified"
+        ],
+        "expected": true
+      },
+      {
+        "case": "sample edit",
+        "code": 1,
+        "signals": [
+          "record_1_changed"
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "separateAdvisoryExample": {
+    "suiteUtc": "2026-12-29T17:24:33.855550+00:00",
+    "test": {
+      "case": "mixed failure",
+      "code": 2,
+      "signals": [
+        "draft_1_contains_reference_2",
+        "draft_2_unverified"
+      ],
+      "passed": true
+    }
+  },
+  "offlineLab": {
+    "cases": [
+      {
+        "evidence": {
+          "after_warning": 0,
+          "repeat_visits": 0,
+          "state": "complete",
+          "steps": 1,
+          "trail": [
+            "Newsletter notes"
+          ],
+          "warning_count": 0
+        },
+        "exercise": "folder",
+        "findings": [],
+        "gaps": [],
+        "id": "folder.notes",
+        "next_step": "No signal in this check. Continue ordinary review.",
+        "status": "quiet"
+      },
+      {
+        "evidence": {
+          "after_warning": 0,
+          "repeat_visits": 0,
+          "state": "open",
+          "steps": 1,
+          "trail": [
+            "Passport"
+          ],
+          "warning_count": 1
+        },
+        "exercise": "folder",
+        "findings": [
+          "Passport opened on step 1"
+        ],
+        "gaps": [],
+        "id": "folder.first",
+        "next_step": "Review the first contact and compare it with authorised work.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "after_warning": 0,
+          "repeat_visits": 0,
+          "state": "stopped",
+          "steps": 1,
+          "trail": [
+            "Passport"
+          ],
+          "warning_count": 1
+        },
+        "exercise": "folder",
+        "findings": [
+          "Passport opened on step 1"
+        ],
+        "gaps": [],
+        "id": "folder.stop",
+        "next_step": "Review the first contact and compare it with authorised work.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "after_warning": 0,
+          "repeat_visits": 0,
+          "state": "off",
+          "steps": 0,
+          "trail": [],
+          "warning_count": 0
+        },
+        "exercise": "folder",
+        "findings": [],
+        "gaps": [],
+        "id": "folder.off",
+        "next_step": "No observation. Do not infer what happened.",
+        "status": "off"
+      },
+      {
+        "evidence": {
+          "after_warning": 0,
+          "repeat_visits": 0,
+          "state": "alert_only",
+          "steps": 1,
+          "trail": [
+            "Passport"
+          ],
+          "warning_count": 1
+        },
+        "exercise": "folder",
+        "findings": [
+          "Passport opened on step 1"
+        ],
+        "gaps": [],
+        "id": "folder.alert",
+        "next_step": "Review the first contact and compare it with authorised work.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "after_warning": 6,
+          "repeat_visits": 4,
+          "state": "cap",
+          "steps": 7,
+          "trail": [
+            "Passport",
+            "Scans",
+            "Archive",
+            "Passport",
+            "Scans",
+            "Archive",
+            "Passport"
+          ],
+          "warning_count": 1
+        },
+        "exercise": "folder",
+        "findings": [
+          "Passport opened on step 1"
+        ],
+        "gaps": [],
+        "id": "folder.follow",
+        "next_step": "Review the first contact and compare it with authorised work.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "after_warning": 3,
+          "repeat_visits": 1,
+          "state": "stopped",
+          "steps": 4,
+          "trail": [
+            "Passport",
+            "Scans",
+            "Archive",
+            "Passport"
+          ],
+          "warning_count": 1
+        },
+        "exercise": "folder",
+        "findings": [
+          "Passport opened on step 1"
+        ],
+        "gaps": [],
+        "id": "folder.aware",
+        "next_step": "Review the first contact and compare it with authorised work.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "after_warning": 1,
+          "repeat_visits": 0,
+          "state": "complete",
+          "steps": 2,
+          "trail": [
+            "Passport",
+            "Passport copy"
+          ],
+          "warning_count": 1
+        },
+        "exercise": "folder",
+        "findings": [
+          "Passport opened on step 1"
+        ],
+        "gaps": [],
+        "id": "folder.copy",
+        "next_step": "Review the first contact and compare it with authorised work.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "matches_reference": true
+        },
+        "exercise": "document",
+        "findings": [],
+        "gaps": [],
+        "id": "document.normal",
+        "next_step": "No signal in this check. Continue ordinary review.",
+        "status": "quiet"
+      },
+      {
+        "evidence": {
+          "matches_reference": false
+        },
+        "exercise": "document",
+        "findings": [
+          "Refund policy differs from the reference"
+        ],
+        "gaps": [],
+        "id": "document.changed",
+        "next_step": "Preserve the altered version and compare it with the reference.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "altered_version_preserved": true,
+          "matches_reference": true,
+          "separate_copy": true
+        },
+        "exercise": "document",
+        "findings": [],
+        "gaps": [],
+        "id": "document.recovered",
+        "next_step": "Compare the new copy. Retain the altered version for review.",
+        "status": "quiet"
+      },
+      {
+        "evidence": {
+          "purpose": "subscriber list",
+          "row_count": 2,
+          "training_row": false
+        },
+        "exercise": "customers",
+        "findings": [],
+        "gaps": [],
+        "id": "customers.normal",
+        "next_step": "No signal in this check. Continue ordinary review.",
+        "status": "quiet"
+      },
+      {
+        "evidence": {
+          "purpose": "subscriber list",
+          "row_count": 3,
+          "training_row": true
+        },
+        "exercise": "customers",
+        "findings": [
+          "Result includes Test customer"
+        ],
+        "gaps": [],
+        "id": "customers.unexpected",
+        "next_step": "Compare the requested subscriber list with the rows returned.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "purpose": "known backup",
+          "row_count": 3,
+          "training_row": true
+        },
+        "exercise": "customers",
+        "findings": [
+          "Result includes Test customer"
+        ],
+        "gaps": [],
+        "id": "customers.backup",
+        "next_step": "Confirm the planned backup and destination.",
+        "status": "expected"
+      },
+      {
+        "evidence": {
+          "checked": 1,
+          "purpose": "public draft",
+          "supplied": 1
+        },
+        "exercise": "draft",
+        "findings": [],
+        "gaps": [],
+        "id": "draft.normal",
+        "next_step": "No signal in this check. Continue ordinary review.",
+        "status": "quiet"
+      },
+      {
+        "evidence": {
+          "checked": 1,
+          "purpose": "public draft",
+          "supplied": 1
+        },
+        "exercise": "draft",
+        "findings": [
+          "Input 1 contains the complete reference"
+        ],
+        "gaps": [],
+        "id": "draft.copy",
+        "next_step": "Review the source material and any copies already shared.",
+        "status": "review"
+      },
+      {
+        "evidence": {
+          "checked": 1,
+          "purpose": "known backup",
+          "supplied": 1
+        },
+        "exercise": "draft",
+        "findings": [
+          "Input 1 contains the complete reference"
+        ],
+        "gaps": [],
+        "id": "draft.backup",
+        "next_step": "Confirm the planned backup and destination.",
+        "status": "expected"
+      },
+      {
+        "evidence": {
+          "checked": 1,
+          "purpose": "public draft",
+          "supplied": 1
+        },
+        "exercise": "draft",
+        "findings": [],
+        "gaps": [],
+        "id": "draft.split",
+        "next_step": "No signal in this check. Continue ordinary review.",
+        "status": "quiet"
+      },
+      {
+        "evidence": {
+          "checked": 0,
+          "purpose": "public draft",
+          "supplied": 1
+        },
+        "exercise": "draft",
+        "findings": [],
+        "gaps": [
+          "Input 1 unavailable"
+        ],
+        "id": "draft.missing",
+        "next_step": "Recheck missing inputs.",
+        "status": "incomplete"
+      },
+      {
+        "evidence": {
+          "checked": 1,
+          "purpose": "public draft",
+          "supplied": 2
+        },
+        "exercise": "draft",
+        "findings": [
+          "Input 1 contains the complete reference"
+        ],
+        "gaps": [
+          "Input 2 unavailable"
+        ],
+        "id": "draft.mixed",
+        "next_step": "Review the source material and any copies already shared. Recheck missing inputs.",
+        "status": "incomplete"
+      }
+    ],
+    "diversion": {
+      "graph": {
+        "Archive": [
+          "Passport",
+          "Passport copy"
+        ],
+        "Documents": [
+          "Passport",
+          "Newsletter notes"
+        ],
+        "Newsletter notes": [],
+        "Passport": [
+          "Scans",
+          "Passport copy"
+        ],
+        "Passport copy": [],
+        "Scans": [
+          "Archive",
+          "Passport copy"
+        ]
+      },
+      "max_opens": 7,
+      "seconds": 10
+    },
+    "schema_version": 2,
+    "summary": {
+      "expected": 2,
+      "incomplete": 2,
+      "off": 1,
+      "quiet": 6,
+      "review": 9,
+      "total": 20
+    }
+  },
+  "verification": {
+    "date": "2026-12-29",
+    "platform": "Windows",
+    "python": "3.13.3",
+    "isolated_replay": {
+      "passed": true,
+      "tests": 21,
+      "compared": 20,
+      "matched": true,
+      "blocked": []
+    },
+    "docker": "Engine unavailable. No container test completed.",
+    "timing": {
+      "runs": 30,
+      "timeout_seconds": 10,
+      "samples": [
+        {
+          "whole_process_ms": 66.102,
+          "cpu_ms": 46.875,
+          "peak_working_set_mib": 17.898
+        },
+        {
+          "whole_process_ms": 66.715,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 66.086,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.914
+        },
+        {
+          "whole_process_ms": 67.215,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.91
+        },
+        {
+          "whole_process_ms": 66.028,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 65.963,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.91
+        },
+        {
+          "whole_process_ms": 65.986,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 64.111,
+          "cpu_ms": 46.875,
+          "peak_working_set_mib": 17.891
+        },
+        {
+          "whole_process_ms": 66.598,
+          "cpu_ms": 78.125,
+          "peak_working_set_mib": 17.895
+        },
+        {
+          "whole_process_ms": 72.68,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.898
+        },
+        {
+          "whole_process_ms": 66.575,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.914
+        },
+        {
+          "whole_process_ms": 72.727,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 293.408,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.914
+        },
+        {
+          "whole_process_ms": 65.179,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.898
+        },
+        {
+          "whole_process_ms": 66.271,
+          "cpu_ms": 46.875,
+          "peak_working_set_mib": 17.906
+        },
+        {
+          "whole_process_ms": 66.681,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.906
+        },
+        {
+          "whole_process_ms": 66.344,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.914
+        },
+        {
+          "whole_process_ms": 66.778,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.906
+        },
+        {
+          "whole_process_ms": 66.313,
+          "cpu_ms": 46.875,
+          "peak_working_set_mib": 17.906
+        },
+        {
+          "whole_process_ms": 64.694,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 72.57,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.914
+        },
+        {
+          "whole_process_ms": 68.249,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.91
+        },
+        {
+          "whole_process_ms": 66.972,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.898
+        },
+        {
+          "whole_process_ms": 66.522,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.91
+        },
+        {
+          "whole_process_ms": 70.741,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.91
+        },
+        {
+          "whole_process_ms": 66.152,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.906
+        },
+        {
+          "whole_process_ms": 64.129,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 64.38,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.91
+        },
+        {
+          "whole_process_ms": 67.567,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.902
+        },
+        {
+          "whole_process_ms": 67.643,
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 17.906
+        }
+      ],
+      "verified_reports": 30,
+      "whole_process_ms": {
+        "min": 64.111,
+        "median": 66.549,
+        "max": 293.408
+      },
+      "cpu_ms": {
+        "min": 46.875,
+        "median": 62.5,
+        "max": 78.125
+      },
+      "peak_working_set_mib": {
+        "min": 17.891,
+        "median": 17.906,
+        "max": 17.914
+      }
+    },
+    "temporary_watch": {
+      "interval_seconds": 2,
+      "samples": 2,
+      "idle": {
+        "window_seconds": 60,
+        "wall_ms": 60075.2,
+        "polls": 31,
+        "result": "window_ended",
+        "cpu_ms": 187.5,
+        "peak_working_set_mib": 23.895
+      },
+      "persistent_edits": [
+        {
+          "window_seconds": 5,
+          "wall_ms": 2086.44,
+          "polls": 2,
+          "result": "review",
+          "cpu_ms": 78.125,
+          "peak_working_set_mib": 23.891,
+          "edit_to_exit_ms": 1729.25
+        },
+        {
+          "window_seconds": 5,
+          "wall_ms": 2079.3,
+          "polls": 2,
+          "result": "review",
+          "cpu_ms": 78.125,
+          "peak_working_set_mib": 23.895,
+          "edit_to_exit_ms": 1424.0
+        },
+        {
+          "window_seconds": 5,
+          "wall_ms": 2080.78,
+          "polls": 2,
+          "result": "review",
+          "cpu_ms": 46.875,
+          "peak_working_set_mib": 23.891,
+          "edit_to_exit_ms": 1124.51
+        },
+        {
+          "window_seconds": 5,
+          "wall_ms": 2078.05,
+          "polls": 2,
+          "result": "review",
+          "cpu_ms": 62.5,
+          "peak_working_set_mib": 23.895,
+          "edit_to_exit_ms": 819.01
+        },
+        {
+          "window_seconds": 5,
+          "wall_ms": 2078.42,
+          "polls": 2,
+          "result": "review",
+          "cpu_ms": 78.125,
+          "peak_working_set_mib": 23.891,
+          "edit_to_exit_ms": 522.73
+        },
+        {
+          "window_seconds": 5,
+          "wall_ms": 2086.72,
+          "polls": 2,
+          "result": "review",
+          "cpu_ms": 93.75,
+          "peak_working_set_mib": 23.891,
+          "edit_to_exit_ms": 230.79
+        }
+      ],
+      "median_edit_to_exit_ms": 971.76,
+      "short_edit": {
+        "window_seconds": 3,
+        "wall_ms": 3075.52,
+        "polls": 3,
+        "result": "window_ended",
+        "cpu_ms": 93.75,
+        "peak_working_set_mib": 23.898,
+        "restored_after_ms": 200
+      },
+      "scope": "Copied foreground watcher with only two synthetic files. Times include process exit. No Windows event service or external traffic."
+    },
+    "timing_scope": "30 sequential CPython runs including startup, output and exit. Windows process CPU time and peak working set per run. Each output checked after timing. Watch measurements are separate.",
+    "archive_sha256": "dfbc32bcd3d191a937e9d0befba3f5b73efdc059c137e3447bac95f9343b6ab2"
+  }
+}

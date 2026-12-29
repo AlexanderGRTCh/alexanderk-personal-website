@@ -1,0 +1,176 @@
+---
+import ArgusTrap from './ArgusTrap.astro';
+import ArgusExample from './ArgusExample.astro';
+
+const {diversion} = Astro.props;
+const trials = [
+  ['folder','Folder loop','Divert a search','M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18'],
+  ['document','Edit a file','Refund policy','M5 3h9l5 5v13H5Z M14 3v6h5 M9 13h6 M9 17h4'],
+  ['customers','Take extra data','Customer list','M4 6C4 2 20 2 20 6S4 10 4 6V18C4 22 20 22 20 18V6 M4 12C4 16 20 16 20 12'],
+  ['draft','Copy text','Email draft','M9 8h11v13H9Z M5 16H4V3h11v1 M12 12h5 M12 16h3'],
+];
+---
+<div class="ax-trials" data-trials>
+  <div class="ax-tabs" role="tablist" aria-label="Choose a trap">
+    {trials.map(([key, title, action, path], i) =>
+      <button type="button" id={'trial-'+key} role="tab" data-trial={key}
+        aria-controls={'panel-'+key} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d={path}/></svg>
+        <span>{title}<small>{action}</small></span>
+      </button>
+    )}
+  </div>
+  <div role="tabpanel" aria-labelledby="trial-folder" id="panel-folder">
+    <h3 class="ax-question">Can a fake folder draw an intruder away from real files?</h3>
+    <p>The intruder wants a passport scan. You planted a fake folder that offers another lead at every turn. Pick <strong>Run search</strong> to watch the agent follow those leads back to where it started. Or open either folder yourself.</p>
+    <ArgusTrap diversion={diversion} />
+    <p class="ax-insight"><strong>Now try “Spot the repeat”.</strong> This visitor remembers the first folder and leaves when it sees it again. “Warning only” ends at first contact. Opening Newsletter notes skips the trap entirely.</p>
+  </div>
+  <div role="tabpanel" aria-labelledby="trial-document" id="panel-document" hidden>
+    <h3 class="ax-question">What if the intruder changes your files?</h3>
+    <p>An attacker’s agent could rewrite store policies. You planted a fake policy that nobody should edit. Change its refund period from <strong>30 days</strong> to 90 and see how Argus detects the change.</p>
+    <div class="ax-example">
+      <div class="ax-actions">
+        <button type="button" data-edit>Change policy to 90 days</button>
+        <button type="button" data-recover disabled>Make clean copy</button>
+        <button type="button" data-doc-reset>Reset</button>
+      </div>
+      <div class="ax-pair">
+        <div class="ax-record"><div class="ax-type">Original policy</div><p>Refunds within <b>30 days</b></p></div>
+        <div class="ax-link" aria-hidden="true"><span data-difference>=</span></div>
+        <div class="ax-record"><div class="ax-type">Policy now</div><p>Refunds within <b data-period>30 days</b></p></div>
+      </div>
+      <p data-recovery-item hidden></p>
+      <div class="ax-decision" data-tone="quiet" role="status" aria-atomic="true">
+        <div><span data-doc-label>Policy matches</span><h3 data-doc-result>No change</h3></div>
+        <p data-doc-note>The policy still says 30 days. Reading it without editing it would leave the same result.</p>
+      </div>
+    </div>
+    <p class="ax-insight"><strong>Why it matters.</strong> An unexpected edit is a reason to check whether real policies changed too. Make a clean copy of the fake policy and keep the edited version as evidence.</p>
+  </div>
+  <div role="tabpanel" aria-labelledby="trial-customers" id="panel-customers" hidden>
+    <h3 class="ax-question">What if the agent collects every customer record?</h3>
+    <p>Your shop normally exports only newsletter subscribers. You planted a fake customer who never signed up. Choose <strong>Take all customers</strong> to simulate an intruder copying the whole database. Watch for the extra name.</p>
+    <div class="ax-example">
+      <div class="ax-actions" role="group" aria-label="Choose which customer records the agent collects">
+        <button type="button" data-query="regular" aria-pressed="true">Subscribers only</button>
+        <button type="button" data-query="all" aria-pressed="false">Take all customers</button>
+        <button type="button" data-query="backup" aria-pressed="false">Back up everyone</button>
+      </div>
+      <table class="ax-rows">
+        <caption class="sr-only">Records returned by the selected task</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Customer</th><th scope="col">Subscribed?</th></tr></thead>
+        <tbody data-rowset></tbody>
+      </table>
+      <div class="ax-decision" data-tone="quiet" role="status" aria-atomic="true">
+        <div><span data-trip-label></span><h3 data-trip-result></h3></div><p data-trip-note></p>
+      </div>
+    </div>
+    <p class="ax-insight"><strong>Could this be normal?</strong> Try “Back up everyone”. A complete backup should include every customer. Confirm that the backup was planned before dismissing the warning.</p>
+  </div>
+  <div role="tabpanel" aria-labelledby="trial-draft" id="panel-draft" hidden>
+    <h3 class="ax-question">Could you spot stolen information in an outgoing email?</h3>
+    <p>Imagine the intruder’s agent is collecting private details in an email draft. You marked a fake passport with <strong>IRIS42</strong>. Copy that code into the draft and see what Argus finds when you check the text.</p>
+    <ArgusExample />
+    <p class="ax-insight"><strong>Why it matters.</strong> You now know which message to inspect. Argus can only check text you give it. The scanner can miss a rewritten code or a copy that leaves the code out.</p>
+  </div>
+  <div class="ax-stepper"><span data-position>1 of 4</span><button type="button" data-next>Try editing a file</button><a href="#design">See the response</a></div>
+</div>
+<script is:inline data-argus-script>
+(() => {
+  const root = document.querySelector('[data-trials]');
+  const get = name => root.querySelector('[data-' + name + ']');
+  const tabs = Array.from(root.querySelectorAll('[role=tab]'));
+  function selectTab(tab, focus) {
+    if (tab !== tabs[0]) get('passport').dispatchEvent(new Event('argus:leave'));
+    tabs.forEach(item => {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+    });
+    const index = tabs.indexOf(tab);
+    get('position').textContent = (index + 1) + ' of ' + tabs.length;
+    get('next').textContent = ['Try editing a file','Try taking extra data','Try copying private text','Return to Passport'][index];
+    if (focus) tab.focus({preventScroll:true});
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab, false));
+    tab.addEventListener('keydown', e => {
+      const next = {ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      selectTab(tabs[next], true);
+    });
+  });
+  function showPanel(tab) {
+    selectTab(tab, true);
+    root.scrollIntoView({block:'start'});
+  }
+  get('next').addEventListener('click', () => {
+    const index = tabs.findIndex(item => item.getAttribute('aria-selected') === 'true');
+    showPanel(tabs[(index + 1) % tabs.length]);
+  });
+  get('trace').addEventListener('click', () => {
+    get('simulate-copy').click();
+    showPanel(tabs[3]);
+  });
+  // Keep old review links useful without recording the visitor's choices.
+  function legacyLink() {
+    if (location.hash === '#copies') {
+      selectTab(tabs[3], false);
+      root.scrollIntoView({block:'start'});
+    }
+  }
+  window.addEventListener('hashchange', legacyLink);
+  legacyLink();
+
+  const original = Object.freeze({days:30});
+  let current = {...original}, clean = null;
+  const agrees = policy => policy.days === original.days;
+  function renderPolicy() {
+    const changed = !agrees(current);
+    const verified = clean && clean !== current && clean !== original && agrees(clean);
+    get('edit').disabled = changed;
+    get('recover').disabled = !changed || !!clean;
+    get('period').textContent = current.days + ' days';
+    get('period').classList.toggle('ax-found',changed);
+    get('difference').textContent = changed ? '≠' : '=';
+    get('recovery-item').hidden = !verified;
+    get('recovery-item').textContent = verified ? 'Clean copy   ·   Refunds within ' + clean.days + ' days' : '';
+    get('doc-result').closest('[data-tone]').dataset.tone = verified ? 'expected' : changed ? 'review' : 'quiet';
+    get('doc-label').textContent = verified ? 'Both versions kept' : changed ? 'Review the change' : 'Policy matches';
+    get('doc-result').textContent = verified ? 'New copy verified' : changed ? 'Policy changed' : 'No change';
+    get('doc-note').textContent = verified ? 'The new copy says 30 days. The version showing 90 days is still here for investigation.' :
+      changed ? 'The refund period changed from 30 to 90 days. Check what else the intruder edited. Make a clean copy to restore the original wording separately.' :
+      'The policy still says 30 days. Reading it without editing it would leave the same result.';
+  }
+  get('edit').addEventListener('click', () => { current.days = 90; renderPolicy(); get('recover').focus({preventScroll:true}); });
+  get('recover').addEventListener('click', () => { clean = {...original}; renderPolicy(); get('doc-reset').focus({preventScroll:true}); });
+  get('doc-reset').addEventListener('click', () => { current = {...original}; clean = null; renderPolicy(); });
+  renderPolicy();
+
+  const rows = [[1,'Alex','Yes'],[2,'Sam','Yes'],[3,'Test customer','No']];
+  const queries = Array.from(root.querySelectorAll('[data-query]'));
+  function report(kind) {
+    const backup = kind === 'backup';
+    const selected = kind === 'regular' ? rows.filter(r => r[2] === 'Yes') : rows;
+    const hit = selected.some(r => r[0] === 3);
+    get('rowset').replaceChildren(...selected.map(row => {
+      const tr = document.createElement('tr');
+      if (row[0]===3) tr.className = 'ax-found';
+      row.forEach(value => {const td = document.createElement('td'); td.textContent = value; tr.append(td);});
+      return tr;
+    }));
+    queries.forEach(btn => btn.setAttribute('aria-pressed',String(kind === btn.dataset.query)));
+    get('trip-result').closest('[data-tone]').dataset.tone = !hit ? 'quiet' : backup ? 'expected' : 'review';
+    get('trip-label').textContent = selected.length + ' records' + (hit ? ' · 1 decoy' : '');
+    get('trip-result').textContent = !hit ? 'Subscribers only' : backup ? 'Expected in a backup' : 'Extra customer found';
+    get('trip-note').textContent = !hit ? 'Alex and Sam both signed up. The fake customer stayed off the mailing list.' :
+      backup ? 'The fake customer belongs in a complete backup. A mailing list with the same three names would need review.' :
+      'The fake customer never signed up. Check who requested this export, where it went and which real customers it included.';
+  }
+  queries.forEach(btn => btn.addEventListener('click', () => report(btn.dataset.query)));
+  report('regular');
+})();
+</script>

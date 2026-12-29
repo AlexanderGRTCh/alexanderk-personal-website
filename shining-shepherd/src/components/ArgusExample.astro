@@ -1,0 +1,82 @@
+---
+/* A staged draft in memory. No external input or network. */
+---
+<div class="ax-example" data-argus-example>
+  <div class="ax-actions">
+    <button type="button" data-simulate-copy data-sample="copy" aria-pressed="false">Copy IRIS42 into the draft</button>
+    <button type="button" data-sample="plain" aria-pressed="true">Start with a clean draft</button>
+  </div>
+  <div class="ax-pair">
+    <div class="ax-record">
+      <div class="ax-type"><span class="ax-file" aria-hidden="true"></span>Fake passport</div>
+      <p>Private document</p>
+      <p>Reference <mark data-key>IRIS42</mark></p>
+    </div>
+    <div class="ax-link" aria-hidden="true"><span data-symbol>≠</span></div>
+    <div class="ax-record">
+      <div class="ax-type"><span class="ax-file" aria-hidden="true"></span><span data-dest>Outgoing draft</span></div>
+      <p data-first>Here are the requested files.</p>
+      <p data-last>Please confirm receipt.</p>
+    </div>
+  </div>
+  <div class="ax-decision" data-tone="quiet" role="status" aria-atomic="true">
+    <div><span data-summary>No match</span><h3 data-result>No code found</h3></div>
+    <p data-reason>The draft contains no code from the fake passport.</p>
+  </div>
+  <details class="ax-details" data-more>
+    <summary>What could fool the scanner?</summary>
+    <p>Try a small change, a planned backup or a missing file. Each affects what you can conclude.</p>
+    <div class="ax-actions">
+      <button type="button" data-sample="split" aria-pressed="false">Add a space inside the code</button>
+      <button type="button" data-sample="backup" aria-pressed="false">Back up all files</button>
+      <button type="button" data-sample="mixed" aria-pressed="false">Leave a second draft missing</button>
+    </div>
+  </details>
+</div>
+<script is:inline data-argus-script>
+(() => {
+  const box = document.querySelector('[data-argus-example]');
+  const find = key => box.querySelector('[data-' + key + ']');
+  const buttons = Array.from(box.querySelectorAll('[data-sample]'));
+  const reference = find('key').textContent;
+  function update(test) {
+    const backup = test === 'backup';
+    const samples = {copy:['IRIS42'], backup:['IRIS42'], split:['IRIS 42'], plain:['Please confirm receipt.'], mixed:['IRIS42',null]}[test];
+    const missing = samples.includes(null);
+    const matches = samples.some(item => item !== null && item.toLowerCase().includes(reference.toLowerCase()));
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.sample === test));
+    find('dest').textContent = backup ? 'Complete backup' : 'Outgoing draft';
+    find('first').textContent = backup ? 'Private document' : 'Here are the requested files.';
+    const item = document.createElement(matches ? 'mark' : test === 'plain' ? 'span' : 'code');
+    item.textContent = samples[0];
+    find('last').replaceChildren(test === 'plain' ? '' : 'Reference ', item);
+    find('symbol').textContent = matches ? '=' : '≠';
+    find('summary').textContent = (matches ? '1 match' : 'No match') + (missing ? ' · 1 file unchecked' : '');
+    let title, explanation, tone;
+    if (missing) {
+      title = 'Review both files';
+      tone = 'review';
+      explanation = 'One draft contains the private code. The second draft was unavailable. Check the first and find the missing one before sending either.';
+    } else if (!matches) {
+      title = test === 'split' ? 'Copy missed' : 'No code found';
+      tone = 'quiet';
+      explanation = test === 'split'
+        ? 'You can still read IRIS 42. The scanner looks for the entire code together, so the space hides this copy.'
+        : 'The draft contains no code from the fake passport. That alone cannot rule out other private information.';
+    } else if (backup) {
+      title = 'Expected in a backup';
+      tone = 'expected';
+      explanation = 'You asked for a copy of every file, including the fake passport. Confirm where the backup went. The same code in an outgoing message would be a warning.';
+    } else {
+      title = 'Review the draft';
+      tone = 'review';
+      explanation = 'This draft contains the passport code. Check the recipient, whether the message was sent and whether real identity details went with it.';
+    }
+    box.querySelector('[data-tone]').dataset.tone = tone;
+    find('result').textContent = title;
+    find('reason').textContent = explanation;
+  }
+  buttons.forEach(button => button.addEventListener('click',() => update(button.dataset.sample)));
+  update('plain');
+})();
+</script>
