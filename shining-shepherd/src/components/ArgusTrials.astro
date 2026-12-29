@@ -89,6 +89,17 @@ const trials = [
 <script is:inline data-argus-script>
 (() => {
   const root = document.querySelector('[data-trials]');
+  // Keep each comparison and its verdict together, even with the fixed menu.
+  root.addEventListener('click', event => {
+    const action = event.target.closest('[data-edit],[data-recover],[data-doc-reset],[data-query],[data-sample]');
+    if (!action || !action.getClientRects().length) return;
+    const result = action.closest('[role="tabpanel"]').querySelector('.ax-decision');
+    const {top, bottom} = result.getBoundingClientRect();
+    const menu = document.querySelector('header nav') || document.querySelector('nav.fixed');
+    const inset = Math.max(76, (menu?.getBoundingClientRect().bottom || 0) + 12);
+    const shift = top < inset ? top - inset : Math.max(0, bottom + 12 - innerHeight);
+    if (shift) window.scrollBy({top: shift, behavior: 'instant'});
+  });
   const get = name => root.querySelector('[data-' + name + ']');
   const tabs = Array.from(root.querySelectorAll('[role=tab]'));
   function selectTab(tab, focus) {
