@@ -9,6 +9,7 @@ const projects = defineCollection({
     demoUrl: z.string().optional(),
     githubUrl: z.string().optional(),
     featured: z.boolean().optional(),
+    featuredOrder: z.number().optional(),
     hidden: z.boolean().optional(),
     order: z.number().optional(),
     firstCoveredAt: z.string().optional(),

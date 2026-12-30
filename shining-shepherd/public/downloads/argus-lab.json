@@ -8,7 +8,6 @@
   },
   "expectedMeaning": "The result agreed with the test expectation. Quiet misses were expected.",
   "replay": {
-    "observedUtc": "2026-12-29T17:56:03.751678+00:00",
     "files": 41,
     "baseline": {
       "quiet": 41,
@@ -63,7 +62,6 @@
     ]
   },
   "separateAdvisoryExample": {
-    "suiteUtc": "2026-12-29T17:24:33.855550+00:00",
     "test": {
       "case": "mixed failure",
       "code": 2,
@@ -446,7 +444,6 @@
   "verification": {
     "date": "2026-12-29",
     "platform": "Windows",
-    "python": "3.13.3",
     "isolated_replay": {
       "passed": true,
       "tests": 21,
@@ -707,6 +704,6 @@
       "scope": "Copied foreground watcher with only two synthetic files. Times include process exit. No Windows event service or external traffic."
     },
     "timing_scope": "30 sequential CPython runs including startup, output and exit. Windows process CPU time and peak working set per run. Each output checked after timing. Watch measurements are separate.",
-    "archive_sha256": "dfbc32bcd3d191a937e9d0befba3f5b73efdc059c137e3447bac95f9343b6ab2"
+    "archive_sha256": "e3274126987ca4491d3fea40826bcb7951889cf268dbb346e7e294969d818f55"
   }
 }
