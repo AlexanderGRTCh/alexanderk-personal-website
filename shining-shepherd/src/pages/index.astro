@@ -120,7 +120,7 @@ const myExperience = [
             <div class="px-6 pb-6 flex flex-wrap items-center gap-3 text-sm font-semibold">
               <a href={`/projects/${project.slug}`} class="btn-tertiary">View project</a>
               {project.data.clientLinks?.map((link) => (
-                <a href={link.url} class="btn-tertiary" target="_blank" rel="noopener">
+                <a href={link.homeUrl ?? link.url} class="btn-tertiary" target="_blank" rel="noopener">
                   {link.label}
                 </a>
               ))}
@@ -264,5 +264,6 @@ const myExperience = [
       </div>
     </div>
   </section>
+  <script is:inline defer src="/streakup-via.js"></script>
 </Layout>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

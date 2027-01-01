@@ -19,7 +19,7 @@ const projects = defineCollection({
     role: z.string().optional(),
     readTime: z.string().optional(),
     thumbnailAlt: z.string().optional(),
-    clientLinks: z.array(z.object({ label: z.string(), url: z.string() })).optional(),
+    clientLinks: z.array(z.object({ label: z.string(), url: z.string(), homeUrl: z.string().optional() })).optional(),
   }),
 });
 
